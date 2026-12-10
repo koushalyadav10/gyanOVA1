@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>GyanOVA — Powered by Koushal Yadav | Login</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="/static/icon-192.png?v=5">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script type="module" src="https://unpkg.com/@dotlottie/player-component@2.7.12/dist/dotlottie-player.mjs"></script>
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      --primary: #1d4ed8;
+      --primary-bright: #2563eb;
+      --accent: #38bdf8;
+      --pink: #ec4899;
+      --ink: #0f172a;
+      --muted: #64748b;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    @keyframes novaFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes textShimmer {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 220% 50%; }
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.72; letter-spacing: 0.6px; }
+      50% { opacity: 1; letter-spacing: 1px; }
+    }
+
+    .brand-emblem {
+      animation: novaFloat 4.2s ease-in-out infinite;
+      filter: drop-shadow(0 12px 24px rgba(37, 99, 235, 0.35));
+    }
+    .brand-title {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 900;
+      letter-spacing: -0.6px;
+      background: linear-gradient(90deg, #ffffff 0%, #7dd3fc 35%, #c084fc 70%, #ffffff 100%);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: textShimmer 5.5s linear infinite;
+    }
+    .brand-title-dark {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 900;
+      letter-spacing: -0.6px;
+      background: linear-gradient(90deg, #1e3a8a 0%, #2563eb 40%, #db2777 75%, #1e3a8a 100%);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: textShimmer 5.5s linear infinite;
+    }
+    .powered-by {
+      font-family: 'Outfit', sans-serif;
+      font-size: 12.5px;
+      font-weight: 600;
+      animation: pulseGlow 3.6s ease-in-out infinite;
+    }
+
+    /* ================= DESKTOP WEB VIEW (> 768px) ================= */
+    .desktop-stage {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      background: linear-gradient(135deg, #0b1120 0%, #1e1b4b 50%, #0f172a 100%);
+    }
+    .web-card {
+      width: 100%;
+      max-width: 960px;
+      min-height: 540px;
+      background: #ffffff;
+      border-radius: 22px;
+      box-shadow: 0 30px 80px rgba(2, 6, 23, 0.65);
+      display: grid;
+      grid-template-columns: 1.15fr 0.95fr;
+      overflow: hidden;
+      animation: fadeSlideUp 0.45s ease-out;
+    }
+    .web-left {
+      background: linear-gradient(155deg, #fff7ed 0%, #eff6ff 55%, #fdf2f8 100%);
+      padding: 40px 38px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-right: 1px solid #e2e8f0;
+    }
+    .web-right {
+      background: #ffffff;
+      padding: 48px 42px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .mobile-stage { display: none; }
+
+    /* Shared form styles */
+    .login-heading {
+      font-family: 'Outfit', sans-serif;
+      font-size: 24px;
+      font-weight: 800;
+      color: #be123c;
+      margin: 0 0 6px;
+      letter-spacing: 0.4px;
+      text-align: center;
+    }
+    .login-sub {
+      font-size: 13px;
+      color: var(--muted);
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .field-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #475569;
+      margin: 14px 0 6px;
+    }
+    .input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 0 14px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .input-wrap:focus-within {
+      border-color: #2563eb;
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+    .input-wrap input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 12px 0;
+      font-size: 14.5px;
+      color: #0f172a;
+      outline: none;
+      font-family: inherit;
+    }
+    .submit-btn {
+      width: 100%;
+      margin-top: 22px;
+      padding: 13px 18px;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      color: #ffffff;
+      font-family: 'Outfit', sans-serif;
+      font-size: 15.5px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(37, 99, 235, 0.28);
+      transition: transform 0.15s, opacity 0.15s;
+    }
+    .submit-btn:hover { transform: translateY(-1px); }
+    .submit-btn:disabled { opacity: 0.65; cursor: not-allowed; transform: none; }
+    .err-box {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #b91c1c;
+      font-size: 13px;
+      display: none;
+    }
+    .portal-note {
+      margin-top: 18px;
+      font-size: 12px;
+      color: #64748b;
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    /* ================= MOBILE VIEW (<= 768px) ================= */
+    @media (max-width: 768px) {
+      .desktop-stage { display: none; }
+      .mobile-stage {
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+        background: linear-gradient(160deg, #1d4ed8 0%, #1e1b4b 100%);
+        color: #ffffff;
+      }
+      .mob-welcome {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 44px 20px 26px;
+        animation: fadeSlideUp 0.35s ease-out;
+      }
+      .mob-brand-center {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 20px 0 32px;
+      }
+      .mob-bottom-card {
+        background: #ffffff;
+        color: #0f172a;
+        border-radius: 26px;
+        padding: 26px 22px;
+        box-shadow: 0 20px 50px rgba(2, 6, 23, 0.4);
+        text-align: center;
+      }
+      .mob-bottom-card p {
+        margin: 0 0 18px;
+        font-family: 'Outfit', sans-serif;
+        font-size: 15.5px;
+        font-weight: 700;
+        color: #1e293b;
+      }
+      .mob-login-screen {
+        display: none;
+        flex: 1;
+        flex-direction: column;
+        animation: fadeSlideUp 0.3s ease-out;
+      }
+      .mob-login-header {
+        padding: 26px 22px 28px;
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+      }
+      .mob-back-btn {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        border: none;
+        background: #ffffff;
+        color: #1d4ed8;
+        font-size: 18px;
+        font-weight: 800;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+      }
+      .mob-login-sheet {
+        flex: 1;
+        background: #ffffff;
+        color: #0f172a;
+        border-radius: 28px 28px 0 0;
+        padding: 28px 22px 32px;
+        box-shadow: 0 -10px 30px rgba(2, 6, 23, 0.25);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= DESKTOP / WEB VIEW ================= -->
+  <div class="desktop-stage">
+    <div class="web-card">
+      <div class="web-left">
+        <div>
+          <div style="display:flex; align-items:center; gap:12px;">
+            <dotlottie-player src="/static/book_loading.lottie" background="transparent" speed="1" style="width:58px; height:58px; flex-shrink:0;" loop autoplay></dotlottie-player>
+            <div>
+              <div class="brand-title-dark" style="font-size:32px; line-height:1.05;">GyanOVA</div>
+              <div class="powered-by" style="color:#475569; margin-top:2px;">powered by <span style="color:#be123c; font-weight:700;">Koushal Yadav</span></div>
+            </div>
+          </div>
+          <p style="margin:14px 0 0; font-size:13.5px; color:#475569; line-height:1.55; max-width:380px;">
+            Focused lectures, interactive notes, DPP practice sheets, and CBT exams — all in one distraction-free learning portal.
+          </p>
+        </div>
+
+        <!-- Clean Vector Educational Illustration -->
+        <svg viewBox="0 0 420 260" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:100%; max-width:390px; margin:12px auto 0; display:block;">
+          <ellipse cx="210" cy="145" rx="165" ry="98" fill="#dbeafe" opacity="0.65"/>
+          <rect x="75" y="46" width="240" height="150" rx="14" fill="#1e293b" stroke="#38bdf8" stroke-width="3"/>
+          <rect x="88" y="59" width="214" height="114" rx="8" fill="#f8fafc"/>
+          <rect x="104" y="76" width="108" height="12" rx="6" fill="#2563eb"/>
+          <rect x="104" y="96" width="160" height="8" rx="4" fill="#cbd5e1"/>
+          <rect x="104" y="112" width="136" height="8" rx="4" fill="#cbd5e1"/>
+          <rect x="104" y="132" width="76" height="24" rx="8" fill="#ec4899"/>
+          <circle cx="255" cy="118" r="24" fill="#e0f2fe"/>
+          <path d="M249 108L267 118L249 128V108Z" fill="#2563eb"/>
+          <rect x="175" y="196" width="40" height="14" fill="#64748b"/>
+          <rect x="150" y="210" width="90" height="8" rx="4" fill="#475569"/>
+          <!-- Side Tablet -->
+          <rect x="44" y="110" width="74" height="106" rx="11" fill="#0f172a" stroke="#6366f1" stroke-width="2.5"/>
+          <rect x="52" y="122" width="58" height="82" rx="6" fill="#eff6ff"/>
+          <rect x="62" y="138" width="38" height="32" rx="6" fill="#2563eb"/>
+          <path d="M76 146L89 154L76 162V146Z" fill="#ffffff"/>
+          <rect x="60" y="180" width="42" height="6" rx="3" fill="#94a3b8"/>
+          <!-- Books stack -->
+          <rect x="292" y="176" width="74" height="14" rx="4" fill="#2563eb"/>
+          <rect x="296" y="190" width="68" height="14" rx="4" fill="#ec4899"/>
+          <rect x="288" y="204" width="78" height="14" rx="4" fill="#f59e0b"/>
+        </svg>
+      </div>
+
+      <div class="web-right">
+        <div class="login-heading">USER LOGIN</div>
+        <div class="login-sub">Sign in with your registered mobile &amp; password</div>
+        <div id="desktopFormHost"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MOBILE VIEW ================= -->
+  <div class="mobile-stage">
+    <!-- Mobile Step 1: Welcome Screen -->
+    <div id="mobWelcomeScreen" class="mob-welcome">
+      <div class="mob-brand-center">
+        <dotlottie-player src="/static/book_loading.lottie" background="transparent" speed="1" style="width:110px; height:110px; margin:0 auto;" loop autoplay></dotlottie-player>
+        <div class="brand-title" style="font-size:40px; margin-top:8px; line-height:1.05;">GyanOVA</div>
+        <div class="powered-by" style="color:#e0f2fe; margin-top:6px;">powered by <span style="color:#fde047;">Koushal Yadav</span></div>
+      </div>
+
+      <div class="mob-bottom-card">
+        <p>Enjoy Your Education at Your Fingertips!</p>
+        <button type="button" class="submit-btn" style="margin-top:0; border-radius:14px;" onclick="openMobileLoginStep()">Get Started →</button>
+      </div>
+    </div>
+
+    <!-- Mobile Step 2: Login Screen -->
+    <div id="mobLoginScreen" class="mob-login-screen">
+      <div class="mob-login-header">
+        <div>
+          <h1 style="font-family:'Outfit',sans-serif; font-size:30px; font-weight:800; margin:0; color:#ffffff;">Log In</h1>
+          <div style="font-size:13px; color:#dbeafe; margin-top:4px;">Experience a better learning environment</div>
+          <div class="powered-by" style="color:#fde047; margin-top:6px; font-size:11.5px;">GyanOVA • powered by Koushal Yadav</div>
+        </div>
+        <button type="button" class="mob-back-btn" onclick="backToMobileWelcome()" title="Back">←</button>
+      </div>
+      <div class="mob-login-sheet">
+        <div id="mobileFormHost"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shared Login Form Template (Mounted into Desktop or Mobile host) -->
+  <template id="loginFormTpl">
+    <form id="loginForm" onsubmit="doLogin(event)">
+      <label class="field-label" for="mobile">Registered Mobile Number</label>
+      <div class="input-wrap">
+        <span style="color:#64748b; font-size:15px;">📱</span>
+        <input id="mobile" type="tel" autocomplete="tel" placeholder="Enter 10-digit mobile number" required>
+      </div>
+
+      <label class="field-label" for="password">Password</label>
+      <div class="input-wrap">
+        <span style="color:#64748b; font-size:15px;">🔒</span>
+        <input id="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+      </div>
+
+      <div id="errBox" class="err-box"></div>
+      <button id="btnSubmit" class="submit-btn" type="submit">Login Now →</button>
+    </form>
+    <div class="portal-note">
+      Accounts are issued exclusively by the Platform Owner.<br>
+      Contact the Owner if you need a password reset.
+    </div>
+  </template>
+
+  <!-- Device Limit Confirmation Modal -->
+  <div id="deviceConfirmModal" style="display:none; position:fixed; inset:0; background:rgba(2,6,23,0.82); align-items:center; justify-content:center; padding:16px; z-index:100;">
+    <div style="width:100%; max-width:410px; background:#111827; border:1px solid #334155; border-radius:16px; padding:22px; box-shadow:0 24px 60px rgba(0,0,0,0.65); color:#f8fafc;">
+      <h2 style="margin:0 0 6px; font-size:17px; color:#f8fafc; font-family:'Outfit',sans-serif;">Already Logged In on Another Device</h2>
+      <p style="margin:0 0 12px; font-size:13px; color:#94a3b8; line-height:1.45;">
+        You are already logged in on these devices. Do you want to login on this device and logout from the selected old device?
+      </p>
+      <div id="deviceListContainer" style="display:flex; flex-direction:column; gap:8px; margin-bottom:16px;"></div>
+      <div id="modalErrBox" class="err-box" style="margin-bottom:10px; background:rgba(239,68,68,0.16); border-color:rgba(239,68,68,0.45); color:#fca5a5;"></div>
+      <div style="display:flex; gap:10px; margin-top:8px;">
+        <button type="button" onclick="cancelDeviceReplace()" style="flex:1; padding:11px; border-radius:10px; border:1px solid #334155; background:#1e293b; color:#e2e8f0; font-weight:700; cursor:pointer;">Cancel</button>
+        <button type="button" id="btnConfirmReplace" onclick="confirmDeviceReplace()" style="flex:1.3; padding:11px; border-radius:10px; border:none; background:linear-gradient(135deg,#2563eb,#1d4ed8); color:#fff; font-weight:700; cursor:pointer;">Yes, Login Here</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function mountLoginForm() {
+      const tpl = document.getElementById('loginFormTpl');
+      const isMobile = window.innerWidth <= 768;
+      const dHost = document.getElementById('desktopFormHost');
+      const mHost = document.getElementById('mobileFormHost');
+      if (isMobile) {
+        if (dHost.innerHTML.trim()) dHost.innerHTML = '';
+        if (!mHost.innerHTML.trim()) mHost.appendChild(tpl.content.cloneNode(true));
+      } else {
+        if (mHost.innerHTML.trim()) mHost.innerHTML = '';
+        if (!dHost.innerHTML.trim()) dHost.appendChild(tpl.content.cloneNode(true));
+      }
+    }
+    mountLoginForm();
+    window.addEventListener('resize', mountLoginForm);
+
+    function openMobileLoginStep() {
+      document.getElementById('mobWelcomeScreen').style.display = 'none';
+      document.getElementById('mobLoginScreen').style.display = 'flex';
+      mountLoginForm();
+      setTimeout(() => document.getElementById('mobile')?.focus(), 100);
+    }
+    function backToMobileWelcome() {
+      document.getElementById('mobLoginScreen').style.display = 'none';
+      document.getElementById('mobWelcomeScreen').style.display = 'flex';
+    }
+
+    function esc(s) {
+      return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function showDeviceConfirmModal(devices) {
+      const box = document.getElementById('deviceListContainer');
+      box.innerHTML = (devices || []).map((d, idx) => `
+        <label style="display:flex; align-items:center; gap:10px; padding:10px 12px; margin:0; border-radius:10px; background:#0b1120; border:1px solid #1e293b; cursor:pointer; font-size:13px; color:#e2e8f0;">
+          <input type="radio" name="replaceSid" value="${esc(d.session_id)}" ${idx === 0 ? 'checked' : ''} style="width:auto; margin:0;">
+          <div>
+            <div style="font-weight:700;">${esc(d.device_category)} • ${esc(d.browser)}</div>
+            <div style="font-size:11.5px; color:#94a3b8;">Last active: ${esc((d.last_active_at || '').replace('T',' ').slice(0,19))} UTC</div>
+          </div>
+        </label>
+      `).join('');
+      document.getElementById('modalErrBox').style.display = 'none';
+      document.getElementById('deviceConfirmModal').style.display = 'flex';
+    }
+
+    function cancelDeviceReplace() {
+      document.getElementById('deviceConfirmModal').style.display = 'none';
+      const btn = document.getElementById('btnSubmit');
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = 'Login Now →';
+      }
+    }
+
+    async function confirmDeviceReplace() {
+      const modalErr = document.getElementById('modalErrBox');
+      const btn = document.getElementById('btnConfirmReplace');
+      const sel = document.querySelector('input[name="replaceSid"]:checked');
+      modalErr.style.display = 'none';
+      btn.disabled = true;
+      btn.textContent = 'Switching device...';
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            mobile: document.getElementById('mobile').value.trim(),
+            password: document.getElementById('password').value,
+            force_replace: true,
+            replace_session_id: sel ? sel.value : null
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          modalErr.textContent = data.detail || 'Could not switch device.';
+          modalErr.style.display = 'block';
+          btn.disabled = false;
+          btn.textContent = 'Yes, Login Here';
+          return;
+        }
+        window.location.href = '/';
+      } catch (ex) {
+        modalErr.textContent = 'Network error. Please try again.';
+        modalErr.style.display = 'block';
+        btn.disabled = false;
+        btn.textContent = 'Yes, Login Here';
+      }
+    }
+
+    async function doLogin(e) {
+      e.preventDefault();
+      const errBox = document.getElementById('errBox');
+      const btn = document.getElementById('btnSubmit');
+      errBox.style.display = 'none';
+      btn.disabled = true;
+      btn.textContent = 'Signing in...';
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            mobile: document.getElementById('mobile').value.trim(),
+            password: document.getElementById('password').value
+          })
+        });
+        const data = await res.json();
+        if (res.status === 409 && data.code === 'DEVICE_LIMIT_REACHED') {
+          showDeviceConfirmModal(data.active_devices || []);
+          return;
+        }
+        if (!res.ok) {
+          errBox.textContent = data.detail || 'Login failed.';
+          errBox.style.display = 'block';
+          btn.disabled = false;
+          btn.textContent = 'Login Now →';
+          return;
+        }
+        window.location.href = '/';
+      } catch (ex) {
+        errBox.textContent = 'Network error. Please try again.';
+        errBox.style.display = 'block';
+        btn.disabled = false;
+        btn.textContent = 'Login Now →';
+      }
+    }
+  </script>
+</body>
+</html>

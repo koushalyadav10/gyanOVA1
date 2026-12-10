@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Owner Control Console — Prahaar 4.0</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg:#f6f8fc; --card:#ffffff; --card2:#f8fafc; --border:#e2e8f0; --text:#0f172a; --muted:#64748b; --blue:#2563eb; --green:#059669; --red:#dc2626; --amber:#d97706; --purple:#7c3aed; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:'Plus Jakarta Sans','Inter',-apple-system,BlinkMacSystemFont,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; -webkit-font-smoothing:antialiased; }
+    header { background:rgba(255,255,255,0.94); backdrop-filter:blur(10px); border-bottom:1px solid var(--border); padding:12px 18px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; position:sticky; top:0; z-index:20; box-shadow:0 1px 3px rgba(15,23,42,0.04); }
+    .nav-tabs { display:flex; gap:8px; padding:10px 18px; background:#ffffff; border-bottom:1px solid var(--border); overflow-x:auto; }
+    .tab-btn { background:var(--card2); border:1px solid var(--border); color:#334155; padding:7px 14px; border-radius:999px; font-size:13px; font-weight:600; cursor:pointer; white-space:nowrap; transition:all 0.15s; }
+    .tab-btn:hover { background:#f1f5f9; }
+    .tab-btn.active { background:#eff6ff; border-color:var(--blue); color:var(--blue); font-weight:700; }
+    main { max-width:1280px; margin:0 auto; padding:18px; }
+    .kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; margin-bottom:16px; }
+    .kpi { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; box-shadow:0 1px 3px rgba(15,23,42,0.04); }
+    .kpi-val { font-size:24px; font-weight:800; margin-top:4px; color:var(--text); }
+    .kpi-lbl { font-size:12px; color:var(--muted); font-weight:600; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:18px; margin-bottom:16px; overflow-x:auto; box-shadow:0 1px 3px rgba(15,23,42,0.04); }
+    .toolbar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; align-items:center; }
+    input, select, textarea { background:#ffffff; border:1px solid #cbd5e1; color:var(--text); padding:8px 10px; border-radius:8px; font-size:13px; }
+    .btn { padding:7px 12px; border-radius:8px; border:1px solid #cbd5e1; background:#ffffff; color:#1e293b; font-size:12.5px; font-weight:600; cursor:pointer; }
+    .btn:hover { background:#f1f5f9; }
+    .btn.primary { background:#2563eb; border-color:#2563eb; color:#fff; }
+    .btn.green { background:#ecfdf5; border-color:#a7f3d0; color:#047857; }
+    .btn.red { background:#fef2f2; border-color:#fecaca; color:#b91c1c; }
+    .btn.amber { background:#fffbeb; border-color:#fde68a; color:#b45309; }
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    th, td { text-align:left; padding:10px 8px; border-bottom:1px solid #e2e8f0; vertical-align:middle; }
+    th { color:var(--muted); font-size:11.5px; text-transform:uppercase; }
+    .badge { padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; display:inline-block; }
+    .badge.active { background:rgba(34,197,94,0.2); color:#4ade80; }
+    .badge.suspended { background:rgba(245,158,11,0.2); color:#fcd34d; }
+    .badge.revoked { background:rgba(239,68,68,0.2); color:#fca5a5; }
+    .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,0.72); display:none; align-items:center; justify-content:center; padding:16px; z-index:50; }
+    .modal-bg.open { display:flex; }
+    .modal { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; width:100%; max-width:500px; max-height:90vh; overflow-y:auto; }
+    .fg { margin-bottom:10px; }
+    .fg label { display:block; font-size:12px; color:var(--muted); margin-bottom:4px; }
+    .fg input, .fg select, .fg textarea { width:100%; }
+
+    /* Pure Dark Theme for Owner Console (synced with gyanova_theme) */
+    body.theme-dark { --bg:#0b1120; --card:#111827; --card2:#1e293b; --border:#1f2937; --text:#f8fafc; --muted:#94a3b8; }
+    body.theme-dark header { background:rgba(15,23,42,0.92); border-bottom-color:#1f2937; }
+    body.theme-dark .nav-tabs { background:#0f172a; border-bottom-color:#1f2937; }
+    body.theme-dark .tab-btn { background:#1e293b; border-color:#334155; color:#cbd5e1; }
+    body.theme-dark .tab-btn:hover { background:#334155; }
+    body.theme-dark .tab-btn.active { background:#1e3a8a; border-color:#3b82f6; color:#93c5fd; }
+    body.theme-dark input, body.theme-dark select, body.theme-dark textarea { background:#0f172a; border-color:#334155; color:#f8fafc; }
+    body.theme-dark .btn { background:#1e293b; border-color:#334155; color:#f8fafc; }
+    body.theme-dark .btn:hover { background:#334155; }
+    body.theme-dark .btn.primary { background:#2563eb; border-color:#2563eb; color:#ffffff; }
+    body.theme-dark .btn.green { background:rgba(16,185,129,0.16); border-color:rgba(16,185,129,0.35); color:#34d399; }
+    body.theme-dark .btn.red { background:rgba(239,68,68,0.16); border-color:rgba(239,68,68,0.35); color:#f87171; }
+    body.theme-dark .btn.amber { background:rgba(245,158,11,0.16); border-color:rgba(245,158,11,0.35); color:#fbbf24; }
+    body.theme-dark th, body.theme-dark td { border-bottom-color:#1f2937; }
+  </style>
+</head>
+<body>
+  <script>
+    (function(){
+      try {
+        if (localStorage.getItem('gyanova_theme') === 'dark') {
+          document.body.classList.add('theme-dark');
+        }
+      } catch(_) {}
+    })();
+  </script>
+  <header>
+    <div>
+      <div style="font-size:17px; font-weight:800;">👑 Prahaar 4.0 — Owner Control Console</div>
+      <div style="font-size:12px; color:var(--muted);">Multi-User Management, RBAC Permissions, Analytics & Audit</div>
+    </div>
+    <div style="display:flex; gap:8px; align-items:center;">
+      <button class="btn" id="ownerThemeBtn" onclick="toggleOwnerTheme()" title="Switch Pure Light / Pure Dark">🌙 Dark</button>
+      <a href="/" class="btn" style="text-decoration:none;">🎬 Learning Portal</a>
+      <button class="btn red" onclick="logout()">Logout</button>
+    </div>
+  </header>
+
+  <div class="nav-tabs">
+    <button class="tab-btn active" onclick="showTab('tabDash', this)">📊 Dashboard</button>
+    <button class="tab-btn" onclick="showTab('tabStudents', this)">👥 Students</button>
+    <button class="tab-btn" onclick="showTab('tabPerms', this)">🔐 Content & Batches</button>
+    <button class="tab-btn" onclick="showTab('tabVidyagram', this)">🔄 Vidyagram Sync</button>
+    <button class="tab-btn" onclick="showTab('tabAudit', this)">📜 Audit Logs</button>
+  </div>
+
+  <main>
+    <!-- TAB 1: DASHBOARD -->
+    <section id="tabDash">
+      <div class="kpi-grid" id="kpiGrid"></div>
+      <div class="card">
+        <h3 style="margin-bottom:10px; font-size:15px;">Batch-Wise Performance</h3>
+        <table><thead><tr><th>Batch</th><th>Course</th><th>Students</th><th>Tests Attempted</th><th>Avg Accuracy</th></tr></thead><tbody id="batchPerfBody"></tbody></table>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:10px; font-size:15px;">Recently Active Students (Click to open in New Tab)</h3>
+        <table><thead><tr><th>ID</th><th>Name</th><th>Mobile</th><th>Status</th><th>Last Activity</th></tr></thead><tbody id="recentBody"></tbody></table>
+      </div>
+    </section>
+
+    <!-- TAB 2: STUDENTS -->
+    <section id="tabStudents" style="display:none;">
+      <div class="card">
+        <div class="toolbar">
+          <input id="stuSearch" placeholder="Search name, mobile, ID..." oninput="loadStudents()" style="min-width:210px; flex:1;">
+          <select id="stuBatchFilter" onchange="loadStudents()"><option value="">All Batches</option></select>
+          <select id="stuStatusFilter" onchange="loadStudents()">
+            <option value="">All Status</option>
+            <option value="active">Active</option>
+            <option value="suspended">Suspended</option>
+            <option value="revoked">Revoked</option>
+          </select>
+          <select id="stuExpiryFilter" onchange="loadStudents()">
+            <option value="">All Expiry</option>
+            <option value="active">Valid</option>
+            <option value="expired">Expired</option>
+          </select>
+          <button class="btn primary" onclick="openCreateModal()">+ Create Student</button>
+        </div>
+        <table>
+          <thead><tr><th>Student</th><th>Mobile</th><th>Batch</th><th>Status</th><th>Expiry</th><th>Actions</th></tr></thead>
+          <tbody id="studentsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 3: CONTENT VISIBILITY & BATCHES -->
+    <section id="tabPerms" style="display:none;">
+      <div class="card">
+        <h3 style="margin-bottom:10px; font-size:15px;">Create Batch</h3>
+        <div class="toolbar">
+          <input id="newBatchName" placeholder="Batch Name (e.g. Batch A)">
+          <input id="newBatchCourse" value="Prahaar 4.0" placeholder="Course">
+          <button class="btn primary" onclick="createBatch()">+ Add Batch</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:10px; font-size:15px;">Content Visibility & Permission Rule</h3>
+        <div class="toolbar">
+          <select id="permScopeType" onchange="updatePermScopeTargets()">
+            <option value="platform">Platform-Wide</option>
+            <option value="batch">Batch</option>
+            <option value="user">Individual Student</option>
+          </select>
+          <select id="permScopeId" style="min-width:190px;" onchange="onPermScopeTargetChange()"></select>
+          <select id="permCourseBatch" style="min-width:160px;" onchange="onPermBatchChange()">
+            <option value="-1004454195218">⚡ Prahaar 4.0</option>
+            <option value="-1004447308942">🏆 Selection 3.0</option>
+          </select>
+          <select id="permResType" onchange="populateResKeys()">
+            <option value="subject">Subject</option>
+            <option value="chapter">Chapter</option>
+            <option value="video">Video</option>
+            <option value="pdf">PDF</option>
+            <option value="html_quiz">HTML Quiz</option>
+            <option value="cbt_doc">CBT Exam</option>
+            <option value="course">Course</option>
+          </select>
+          <input id="permResSearch" placeholder="Filter resource (e.g. p, profit)..." oninput="populateResKeys()" style="width:190px;">
+          <select id="permResKey" style="min-width:240px; flex:1;"></select>
+          <select id="permEffect">
+            <option value="deny">🚫 Hide / Deny</option>
+            <option value="allow">✅ Allow</option>
+            <option value="clear">♻️ Clear Rule</option>
+          </select>
+          <button class="btn primary" onclick="savePermissionRule()">Apply Rule</button>
+        </div>
+        <table><thead><tr><th>Scope</th><th>Type</th><th>Resource</th><th>Effect</th><th>Updated</th><th>Action</th></tr></thead><tbody id="permsBody"></tbody></table>
+      </div>
+    </section>
+
+    <!-- TAB 4: AUDIT LOGS -->
+    <section id="tabAudit" style="display:none;">
+      <div class="card">
+        <h3 style="margin-bottom:10px; font-size:15px;">Immutable Owner & Admin Audit Logs</h3>
+        <table><thead><tr><th>Time (UTC)</th><th>Actor</th><th>Operation</th><th>Target User</th><th>Details</th></tr></thead><tbody id="auditBody"></tbody></table>
+      </div>
+    </section>
+
+    <!-- TAB 5: VIDYAGRAM BACKUP PIPELINE -->
+    <section id="tabVidyagram" style="display:none;">
+      <div class="card">
+        <div class="toolbar">
+          <h3 style="font-size:15px; flex:1;">Vidyagram Multi-Source S3 Backup Pipeline</h3>
+          <button class="btn sm" onclick="vgTestConnection()">🔌 Test Connection</button>
+          <button class="btn primary sm" onclick="vgSyncNow()">▶ Discover &amp; Sync</button>
+          <button class="btn sm" onclick="vgTogglePause()" id="vgPauseBtn">⏸ Pause</button>
+          <button class="btn sm" onclick="vgRetryFailed()">♻️ Retry Failed</button>
+          <a class="btn sm" href="/api/owner/vidyagram/report" target="_blank" style="text-decoration:none;">⬇ Export Report</a>
+        </div>
+        <div id="vgSummary" class="kpi-grid" style="margin-bottom:12px;"></div>
+        <div id="vgConnMsg" style="font-size:12px; color:var(--muted); margin-bottom:8px;"></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+          <input id="vgApiUrl" placeholder="API Base URL (e.g. https://backend.vidyagramar.com)" style="min-width:240px; flex:1;">
+          <input id="vgUserId" placeholder="Vidyagram User ID (24-hex)" style="width:200px;">
+          <input id="vgApiToken" type="password" placeholder="Bearer Token (leave blank to keep)" style="min-width:190px;">
+          <input id="vgWebhookSecret" type="password" placeholder="Webhook Secret (leave blank to keep)" style="min-width:180px;">
+          <input id="vgInterval" type="number" min="10" value="900" style="width:90px;" title="Sync interval (seconds)">
+          <button class="btn sm" onclick="vgSaveConfig()">Save Config</button>
+        </div>
+        <details style="margin-bottom:10px;">
+          <summary style="cursor:pointer; font-size:13px; color:var(--blue); font-weight:600;">Import Owner-Authorized Course Manifest (JSON)</summary>
+          <textarea id="vgManifestJson" rows="4" style="width:100%; margin-top:8px; background:#0f172a; color:#e2e8f0; border:1px solid var(--border); border-radius:8px; padding:8px; font-family:monospace; font-size:12px;" placeholder='{"course_id":"6ad5faa0308a95d039c38b1f","subjects":[]}'></textarea>
+          <button class="btn primary sm" style="margin-top:6px;" onclick="vgImportManifest()">Import Manifest</button>
+        </details>
+        <details style="margin-bottom:10px;">
+          <summary style="cursor:pointer; font-size:13px; color:var(--green); font-weight:600;">Upload Owner-Authorized Local Media File</summary>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+            <input id="vgUpLecId" placeholder="Lecture ID *" style="width:130px;">
+            <input id="vgUpTitle" placeholder="Lecture Title *" style="min-width:180px; flex:1;">
+            <input id="vgUpSubject" placeholder="Subject" value="Mathematics" style="width:130px;">
+            <input id="vgUpChapter" placeholder="Chapter" value="General" style="width:130px;">
+            <input id="vgUpFile" type="file" accept="video/*,application/pdf" style="max-width:220px;">
+            <button class="btn primary sm" onclick="vgUploadMedia()">Upload &amp; Queue</button>
+          </div>
+        </details>
+      </div>
+      <div class="card">
+        <div class="toolbar">
+          <h3 style="font-size:15px; flex:1;">Vidyagram Lectures</h3>
+          <select id="vgStatusFilter" onchange="loadVidyagram()">
+            <option value="">All Statuses</option>
+            <option value="published">Published</option>
+            <option value="queued">Queued</option>
+            <option value="awaiting_authorized_media">Awaiting Media</option>
+            <option value="access_denied">Access Denied</option>
+            <option value="failed">Failed</option>
+            <option value="duplicate">Duplicate</option>
+          </select>
+        </div>
+        <table><thead><tr><th>Subject</th><th>Chapter</th><th>Lecture</th><th>Status</th><th>S3 Key</th><th>Error</th></tr></thead><tbody id="vgLecturesBody"></tbody></table>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:10px; font-size:15px;">Sync History</h3>
+        <table><thead><tr><th>Time (UTC)</th><th>Trigger</th><th>Status</th><th>Discovered</th><th>Queued</th><th>Details</th></tr></thead><tbody id="vgLogsBody"></tbody></table>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:8px; font-size:15px;">🤖 AI CBT Doubt Solver Configuration</h3>
+        <div style="font-size:12px; color:#94a3b8; margin-bottom:10px;">API key is stored securely on the server (.env, chmod 600) and masked here. Never exposed to students.</div>
+        <div class="toolbar" style="flex-wrap:wrap; gap:8px;">
+          <span id="aiConfigStatusBadge" style="font-size:12px; font-weight:700; color:#38bdf8;">Checking...</span>
+          <input id="aiNewKeyInput" type="password" placeholder="Update Gemini API Key (optional)" style="min-width:240px;">
+          <select id="aiModelSelect">
+            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Recommended)</option>
+            <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+          </select>
+          <button class="btn primary" onclick="saveOwnerAiConfig()">Save AI Config</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- CREATE / EDIT STUDENT MODAL -->
+  <div id="stuModal" class="modal-bg">
+    <div class="modal">
+      <h3 id="stuModalTitle" style="margin-bottom:12px;">Create Student</h3>
+      <input type="hidden" id="editUid">
+      <div class="fg"><label>Student Name *</label><input id="fName" required></div>
+      <div class="fg"><label>Mobile Number (Login ID) *</label><input id="fMobile" type="tel" required></div>
+      <div class="fg" id="fPassWrap"><label>Initial Password *</label><input id="fPass" type="text" placeholder="Set password (no OTP)"></div>
+      <div class="fg"><label>Student ID (Optional)</label><input id="fCode" placeholder="e.g. PRH-101"></div>
+      <div class="fg"><label>Email (Optional)</label><input id="fEmail" type="email"></div>
+      <div class="fg"><label>Course</label><input id="fCourse" value="Prahaar 4.0"></div>
+      <div class="fg"><label>Batch</label><select id="fBatch"></select></div>
+      <div class="fg"><label>Batch Access (Prahaar 4.0 / Selection 3.0)</label>
+        <select id="fAllowedBatches">
+          <option value="prahaar4">Prahaar 4.0 Only</option>
+          <option value="selection3">Selection 3.0 Only</option>
+          <option value="both">Both (Prahaar 4.0 + Selection 3.0)</option>
+        </select>
+      </div>
+      <div class="fg"><label>Access Start (ISO or YYYY-MM-DD, optional)</label><input id="fStart" placeholder="2026-11-28"></div>
+      <div class="fg"><label>Access Expiry (ISO or YYYY-MM-DD, optional)</label><input id="fExpiry" placeholder="2027-12-31"></div>
+      <div class="fg"><label>Role</label><select id="fRole"><option value="student">Student</option><option value="sub_admin">Sub-Admin</option></select></div>
+      <div class="fg"><label>Notes</label><textarea id="fNotes" rows="2"></textarea></div>
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:14px;">
+        <button class="btn" onclick="closeStuModal()">Cancel</button>
+        <button class="btn primary" onclick="saveStudent()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESET PASSWORD MODAL -->
+  <div id="pwModal" class="modal-bg">
+    <div class="modal">
+      <h3 style="margin-bottom:10px;">Reset Password (Immediate Session Revocation)</h3>
+      <input type="hidden" id="pwUid">
+      <div class="fg"><label>New Password *</label><input id="pwNew" type="text" placeholder="Enter new password"></div>
+      <div style="font-size:12px; color:var(--amber); margin-bottom:10px;">Old password and all logged-in devices will be invalidated immediately.</div>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button class="btn" onclick="document.getElementById('pwModal').classList.remove('open')">Cancel</button>
+        <button class="btn red" onclick="confirmResetPassword()">Reset & Revoke Sessions</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let batchesCache = [];
+    let catalogCache = null;
+
+    function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+    const _tabParamMap = { tabDash: 'dashboard', tabStudents: 'students', tabPerms: 'content', tabVidyagram: 'vidyagram', tabAudit: 'audit' };
+    const _paramTabMap = { dashboard: 'tabDash', students: 'tabStudents', content: 'tabPerms', vidyagram: 'tabVidyagram', audit: 'tabAudit' };
+    function showTab(id, btn) {
+      ['tabDash','tabStudents','tabPerms','tabVidyagram','tabAudit'].forEach(t => document.getElementById(t).style.display = t===id?'block':'none');
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        const oc = b.getAttribute('onclick') || '';
+        b.classList.toggle('active', btn ? b === btn : oc.includes(`'${id}'`));
+      });
+      const tabName = _tabParamMap[id] || 'dashboard';
+      const url = new URL(window.location.href);
+      if (tabName === 'dashboard') url.searchParams.delete('tab');
+      else url.searchParams.set('tab', tabName);
+      history.replaceState({ tab: id }, '', url.toString());
+      if (id==='tabStudents') loadStudents();
+      if (id==='tabPerms') { loadPermCatalog(); loadPermissions(); }
+      if (id==='tabVidyagram') loadVidyagram();
+      if (id==='tabAudit') loadAudit();
+    }
+
+    async function logout() {
+      await fetch('/api/auth/logout', { method:'POST' });
+      window.location.href = '/login';
+    }
+
+    async function loadDashboard() {
+      const [dRes, bRes] = await Promise.all([fetch('/api/owner/dashboard'), fetch('/api/owner/batches')]);
+      const d = await dRes.json();
+      const b = await bRes.json();
+      batchesCache = b.batches || [];
+      const bOpts = batchesCache.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('');
+      document.getElementById('stuBatchFilter').innerHTML = '<option value="">All Batches</option>' + bOpts;
+      document.getElementById('fBatch').innerHTML = bOpts;
+
+      const m = d.metrics || {};
+      document.getElementById('kpiGrid').innerHTML = [
+        ['Total Students', m.total_students, ''],
+        ['Active Students', m.active_students, 'color:var(--green)'],
+        ['Suspended', m.suspended_students, 'color:var(--amber)'],
+        ['Expired / Revoked', (m.expired_students||0)+(m.revoked_students||0), 'color:var(--red)'],
+        ['Active Now (15m)', m.currently_active, 'color:var(--blue)'],
+        ['Watch Hours', m.total_watch_hours + 'h', ''],
+        ['Tests Attempted', m.total_tests_attempted, ''],
+        ['Avg Accuracy', m.avg_test_accuracy + '%', 'color:var(--blue)'],
+      ].map(([l,v,st]) => `<div class="kpi"><div class="kpi-lbl">${l}</div><div class="kpi-val" style="${st}">${v}</div></div>`).join('');
+
+      document.getElementById('batchPerfBody').innerHTML = (d.batch_performance||[]).map(x =>
+        `<tr><td><b>${esc(x.name)}</b></td><td>${esc(x.course_name)}</td><td>${x.student_count}</td><td>${x.total_tests}</td><td>${x.avg_accuracy}%</td></tr>`
+      ).join('');
+
+      document.getElementById('recentBody').innerHTML = (d.recent_students||[]).map(s =>
+        `<tr><td>${esc(s.student_code)}</td><td><a href="/owner/student/${s.id}" target="_blank" style="color:var(--blue);font-weight:700;">${esc(s.name)} ↗</a></td><td>${esc(s.mobile)}</td><td><span class="badge ${s.status}">${s.status}</span></td><td>${esc(s.last_activity_at||'Never')}</td></tr>`
+      ).join('');
+    }
+
+    async function loadStudents() {
+      const p = new URLSearchParams({
+        q: document.getElementById('stuSearch').value,
+        batch_id: document.getElementById('stuBatchFilter').value,
+        status: document.getElementById('stuStatusFilter').value,
+        expiry: document.getElementById('stuExpiryFilter').value,
+      });
+      if (!p.get('batch_id')) p.delete('batch_id');
+      const res = await fetch('/api/owner/students?' + p.toString());
+      const data = await res.json();
+      document.getElementById('studentsBody').innerHTML = (data.students||[]).map(s => {
+        const cids = String(s.allowed_channel_ids || '-1004454195218');
+        const hasP = cids.includes('-1004454195218');
+        const hasS = cids.includes('-1004447308942');
+        const accessLbl = (hasP && hasS) ? 'Both Batches' : (hasS ? 'Selection 3.0' : 'Prahaar 4.0');
+        return `
+        <tr>
+          <td>
+            <a href="/owner/student/${s.id}" target="_blank" style="color:var(--blue); font-weight:700; text-decoration:none;">${esc(s.name)} ↗</a>
+            <div style="font-size:11px; color:var(--muted);">${esc(s.student_code)} • ${esc(s.role)}</div>
+          </td>
+          <td>${esc(s.mobile)}</td>
+          <td>${esc(s.batch_name||'-')} <span style="font-size:11px;color:var(--blue);font-weight:700;">(${accessLbl})</span></td>
+          <td><span class="badge ${s.status}">${s.status}</span></td>
+          <td>${esc(s.access_expires_at||'No Expiry')}</td>
+          <td style="display:flex; gap:5px; flex-wrap:wrap;">
+            <a class="btn" href="/owner/student/${s.id}" target="_blank" style="text-decoration:none;">📊 Dashboard</a>
+            <button class="btn" onclick='openEditModal(${JSON.stringify(s)})'>✏️ Edit</button>
+            <button class="btn amber" onclick="openPwModal(${s.id})">🔑 Reset PW</button>
+            ${s.status==='active'
+              ? `<button class="btn red" onclick="stuAction(${s.id},'suspend')">⏸ Suspend</button>`
+              : `<button class="btn green" onclick="stuAction(${s.id},'reactivate')">▶ Reactivate</button>`}
+            <button class="btn red" onclick="stuAction(${s.id},'revoke')">🚫 Revoke</button>
+          </td>
+        </tr>
+      `}).join('');
+    }
+
+    function openCreateModal() {
+      document.getElementById('stuModalTitle').textContent = 'Create New Student';
+      document.getElementById('editUid').value = '';
+      document.getElementById('fName').value = '';
+      document.getElementById('fMobile').value = '';
+      document.getElementById('fPass').value = '';
+      document.getElementById('fPassWrap').style.display = 'block';
+      document.getElementById('fCode').value = '';
+      document.getElementById('fEmail').value = '';
+      document.getElementById('fStart').value = '';
+      document.getElementById('fExpiry').value = '';
+      document.getElementById('fNotes').value = '';
+      document.getElementById('fAllowedBatches').value = 'prahaar4';
+      document.getElementById('fRole').disabled = false;
+      document.getElementById('stuModal').classList.add('open');
+    }
+
+    function openEditModal(s) {
+      document.getElementById('stuModalTitle').textContent = 'Edit Student #' + s.id;
+      document.getElementById('editUid').value = s.id;
+      document.getElementById('fName').value = s.name||'';
+      document.getElementById('fMobile').value = s.mobile||'';
+      document.getElementById('fPassWrap').style.display = 'none';
+      document.getElementById('fCode').value = s.student_code||'';
+      document.getElementById('fEmail').value = s.email||'';
+      document.getElementById('fCourse').value = s.course_name||'Prahaar 4.0';
+      document.getElementById('fBatch').value = s.batch_id||1;
+      const cids = String(s.allowed_channel_ids || '-1004454195218');
+      const hasP = cids.includes('-1004454195218');
+      const hasS = cids.includes('-1004447308942');
+      document.getElementById('fAllowedBatches').value = (hasP && hasS) ? 'both' : (hasS ? 'selection3' : 'prahaar4');
+      document.getElementById('fStart').value = s.access_start_at||'';
+      document.getElementById('fExpiry').value = s.access_expires_at||'';
+      document.getElementById('fNotes').value = s.notes||'';
+      document.getElementById('fRole').value = s.role||'student';
+      document.getElementById('fRole').disabled = true;
+      document.getElementById('stuModal').classList.add('open');
+    }
+
+    function closeStuModal() { document.getElementById('stuModal').classList.remove('open'); }
+
+    async function saveStudent() {
+      const uid = document.getElementById('editUid').value;
+      const body = {
+        name: document.getElementById('fName').value.trim(),
+        mobile: document.getElementById('fMobile').value.trim(),
+        email: document.getElementById('fEmail').value.trim(),
+        student_code: document.getElementById('fCode').value.trim() || null,
+        course_name: document.getElementById('fCourse').value.trim(),
+        batch_id: Number(document.getElementById('fBatch').value || 1),
+        allowed_batches: document.getElementById('fAllowedBatches').value || 'prahaar4',
+        access_start_at: document.getElementById('fStart').value.trim(),
+        access_expires_at: document.getElementById('fExpiry').value.trim(),
+        notes: document.getElementById('fNotes').value.trim(),
+      };
+      let url = '/api/owner/students', method = 'POST';
+      if (uid) {
+        url = `/api/owner/students/${uid}`;
+        method = 'PATCH';
+      } else {
+        body.password = document.getElementById('fPass').value;
+        body.role = document.getElementById('fRole').value;
+      }
+      const res = await fetch(url, { method, headers:{'Content-Type':'application/json'}, body:JSON.stringify(body) });
+      const data = await res.json();
+      if (!res.ok) { alert(data.detail || 'Error'); return; }
+      closeStuModal();
+      loadStudents();
+      async function loadOwnerAiConfig() {
+      try {
+        const res = await fetch('/api/owner/ai-config');
+        if (!res.ok) return;
+        const d = await res.json();
+        const badge = document.getElementById('aiConfigStatusBadge');
+        const sel = document.getElementById('aiModelSelect');
+        if (badge) {
+          badge.textContent = d.configured ? `✅ Configured (${d.masked_key})` : '⚠️ Not Configured';
+          badge.style.color = d.configured ? '#34d399' : '#fbbf24';
+        }
+        if (sel && d.model) sel.value = d.model;
+      } catch (_) {}
+    }
+
+    async function saveOwnerAiConfig() {
+      const api_key = (document.getElementById('aiNewKeyInput')?.value || '').trim();
+      const model = document.getElementById('aiModelSelect')?.value || 'gemini-3.5-flash-lite';
+      const res = await fetch('/api/owner/ai-config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ api_key, model })
+      });
+      if (res.ok) {
+        if (document.getElementById('aiNewKeyInput')) document.getElementById('aiNewKeyInput').value = '';
+        await loadOwnerAiConfig();
+        alert('AI configuration saved securely on server.');
+      } else {
+        alert('Failed to save AI config.');
+      }
+    }
+
+    loadDashboard();
+    loadOwnerAiConfig();
+    }
+
+    function openPwModal(uid) {
+      document.getElementById('pwUid').value = uid;
+      document.getElementById('pwNew').value = '';
+      document.getElementById('pwModal').classList.add('open');
+    }
+    async function confirmResetPassword() {
+      const uid = document.getElementById('pwUid').value;
+      const pw = document.getElementById('pwNew').value;
+      const res = await fetch(`/api/owner/students/${uid}/reset-password`, {
+        method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({new_password:pw})
+      });
+      const d = await res.json();
+      if (!res.ok) { alert(d.detail||'Error'); return; }
+      document.getElementById('pwModal').classList.remove('open');
+      alert(d.message);
+    }
+
+    async function stuAction(uid, act) {
+      const res = await fetch(`/api/owner/students/${uid}/${act}`, { method:'POST' });
+      if (!res.ok) { alert('Action failed'); return; }
+      loadStudents();
+      async function loadOwnerAiConfig() {
+      try {
+        const res = await fetch('/api/owner/ai-config');
+        if (!res.ok) return;
+        const d = await res.json();
+        const badge = document.getElementById('aiConfigStatusBadge');
+        const sel = document.getElementById('aiModelSelect');
+        if (badge) {
+          badge.textContent = d.configured ? `✅ Configured (${d.masked_key})` : '⚠️ Not Configured';
+          badge.style.color = d.configured ? '#34d399' : '#fbbf24';
+        }
+        if (sel && d.model) sel.value = d.model;
+      } catch (_) {}
+    }
+
+    async function saveOwnerAiConfig() {
+      const api_key = (document.getElementById('aiNewKeyInput')?.value || '').trim();
+      const model = document.getElementById('aiModelSelect')?.value || 'gemini-3.5-flash-lite';
+      const res = await fetch('/api/owner/ai-config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ api_key, model })
+      });
+      if (res.ok) {
+        if (document.getElementById('aiNewKeyInput')) document.getElementById('aiNewKeyInput').value = '';
+        await loadOwnerAiConfig();
+        alert('AI configuration saved securely on server.');
+      } else {
+        alert('Failed to save AI config.');
+      }
+    }
+
+    loadDashboard();
+    loadOwnerAiConfig();
+    }
+
+    async function createBatch() {
+      const name = document.getElementById('newBatchName').value.trim();
+      const course_name = document.getElementById('newBatchCourse').value.trim();
+      if (!name) return;
+      const res = await fetch('/api/owner/batches', {
+        method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({name, course_name})
+      });
+      if (!res.ok) { alert('Batch exists or invalid'); return; }
+      document.getElementById('newBatchName').value = '';
+      async function loadOwnerAiConfig() {
+      try {
+        const res = await fetch('/api/owner/ai-config');
+        if (!res.ok) return;
+        const d = await res.json();
+        const badge = document.getElementById('aiConfigStatusBadge');
+        const sel = document.getElementById('aiModelSelect');
+        if (badge) {
+          badge.textContent = d.configured ? `✅ Configured (${d.masked_key})` : '⚠️ Not Configured';
+          badge.style.color = d.configured ? '#34d399' : '#fbbf24';
+        }
+        if (sel && d.model) sel.value = d.model;
+      } catch (_) {}
+    }
+
+    async function saveOwnerAiConfig() {
+      const api_key = (document.getElementById('aiNewKeyInput')?.value || '').trim();
+      const model = document.getElementById('aiModelSelect')?.value || 'gemini-3.5-flash-lite';
+      const res = await fetch('/api/owner/ai-config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ api_key, model })
+      });
+      if (res.ok) {
+        if (document.getElementById('aiNewKeyInput')) document.getElementById('aiNewKeyInput').value = '';
+        await loadOwnerAiConfig();
+        alert('AI configuration saved securely on server.');
+      } else {
+        alert('Failed to save AI config.');
+      }
+    }
+
+    loadDashboard();
+    loadOwnerAiConfig();
+    }
+
+    let _permStudentsCache = null;
+    let _permBatchesCache = null;
+    let _catalogCacheByChan = {};
+
+    function updatePermCourseBatchOptions() {
+      const st = document.getElementById('permScopeType').value;
+      const targetId = document.getElementById('permScopeId').value;
+      const batchSel = document.getElementById('permCourseBatch');
+      if (!batchSel) return;
+
+      let allowed = ['-1004454195218', '-1004447308942'];
+      if (st === 'user' && _permStudentsCache && targetId) {
+        const stu = _permStudentsCache.find(u => String(u.id) === String(targetId));
+        if (stu) {
+          const raw = String(stu.allowed_channel_ids || '-1004454195218');
+          const parsed = [];
+          if (raw.includes('-1004454195218')) parsed.push('-1004454195218');
+          if (raw.includes('-1004447308942')) parsed.push('-1004447308942');
+          allowed = parsed.length ? parsed : ['-1004454195218'];
+        }
+      }
+      const labels = {
+        '-1004454195218': '⚡ Prahaar 4.0',
+        '-1004447308942': '🏆 Selection 3.0',
+      };
+      const prev = batchSel.value;
+      batchSel.innerHTML = allowed.map(cid => `<option value="${cid}">${labels[cid] || cid}</option>`).join('');
+      if (allowed.includes(prev)) batchSel.value = prev;
+    }
+
+    async function onPermScopeTargetChange() {
+      updatePermCourseBatchOptions();
+      await onPermBatchChange();
+    }
+
+    async function onPermBatchChange() {
+      const cid = document.getElementById('permCourseBatch')?.value || '-1004454195218';
+      if (!_catalogCacheByChan[cid]) {
+        const res = await fetch('/api/owner/content-catalog?channel_id=' + encodeURIComponent(cid));
+        _catalogCacheByChan[cid] = await res.json();
+      }
+      catalogCache = _catalogCacheByChan[cid];
+      populateResKeys();
+    }
+
+    async function updatePermScopeTargets() {
+      const st = document.getElementById('permScopeType').value;
+      const sel = document.getElementById('permScopeId');
+      if (!sel) return;
+      if (st === 'platform') {
+        sel.innerHTML = '<option value="all">All Students (Platform-Wide)</option>';
+        sel.disabled = true;
+      } else if (st === 'user') {
+        sel.disabled = false;
+        const res = await fetch('/api/owner/students');
+        const d = await res.json();
+        _permStudentsCache = d.students || [];
+        const activeStudents = _permStudentsCache.filter(u => !String(u.mobile || '').startsWith('deleted_'));
+        if (activeStudents.length === 0) {
+          sel.innerHTML = '<option value="">No students found</option>';
+        } else {
+          sel.innerHTML = activeStudents.map(u => `<option value="${esc(u.id)}">${esc(u.name)} (${esc(u.mobile)}) — ID ${esc(u.id)}</option>`).join('');
+        }
+      } else if (st === 'batch') {
+        sel.disabled = false;
+        if (!_permBatchesCache) {
+          const res = await fetch('/api/owner/batches');
+          const d = await res.json();
+          _permBatchesCache = d.batches || [];
+        }
+        if (_permBatchesCache.length === 0) {
+          sel.innerHTML = '<option value="">No batches found</option>';
+        } else {
+          sel.innerHTML = _permBatchesCache.map(b => `<option value="${esc(b.id)}">${esc(b.name)} (${esc(b.course_name || 'Batch')}) — ID ${esc(b.id)}</option>`).join('');
+        }
+      }
+      await onPermScopeTargetChange();
+    }
+
+    async function loadPermCatalog() {
+      await updatePermScopeTargets();
+    }
+    function populateResKeys() {
+      if (!catalogCache) return;
+      const rt = document.getElementById('permResType').value;
+      const sel = document.getElementById('permResKey');
+      const filterQ = (document.getElementById('permResSearch')?.value || '').trim().toLowerCase();
+      let opts = [];
+      if (rt==='subject') opts = (catalogCache.subjects||[]).map(s => [s, s]);
+      else if (rt==='chapter') opts = (catalogCache.chapters||[]).map(c => [`${c.subject}::${c.chapter}`, `${c.chapter} — ${c.subject} (${c.count})`]);
+      else if (rt==='video') opts = (catalogCache.items||[]).filter(i=>!(i.mime_type||'').includes('pdf')).map(i => [i.message_id, `${i.resolved_filename} — ${i.subject} › ${i.chapter}`]);
+      else if (rt==='pdf') opts = (catalogCache.items||[]).filter(i=>(i.mime_type||'').includes('pdf')).map(i => [i.message_id, `${i.resolved_filename} — ${i.subject} › ${i.chapter}`]);
+      else if (rt==='html_quiz') opts = (catalogCache.html_quizzes||[]).map(q => [q.message_id, `${q.quiz_label} — ${q.subject} › ${q.chapter}`]);
+      else if (rt==='cbt_doc') opts = (catalogCache.cbt_docs||[]).map(d => [d.doc_id, `${d.title} (${d.total_questions} Qs)`]);
+      else opts = [['Prahaar 4.0', 'Prahaar 4.0']];
+      opts.sort((a, b) => String(a[1] || '').localeCompare(String(b[1] || ''), undefined, { sensitivity: 'base' }));
+      if (filterQ) {
+        opts = opts.filter(([v, l]) => String(l).toLowerCase().includes(filterQ) || String(v).toLowerCase().includes(filterQ));
+      }
+      sel.innerHTML = opts.length
+        ? opts.map(([v,l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('')
+        : '<option value="">No matching items</option>';
+    }
+    async function savePermissionRule() {
+      const scope_type = document.getElementById('permScopeType').value;
+      const scope_id = (document.getElementById('permScopeId').value || '').trim() || (scope_type === 'platform' ? 'all' : '');
+      const resource_key = document.getElementById('permResKey').value;
+      if (!scope_id || !resource_key) { alert('Please select a valid target and resource.'); return; }
+      const body = {
+        scope_type,
+        scope_id,
+        resource_type: document.getElementById('permResType').value,
+        resource_key,
+        effect: document.getElementById('permEffect').value,
+      };
+      await fetch('/api/owner/permissions', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body) });
+      loadPermissions();
+    }
+    async function clearPermissionRule(scope_type, scope_id, resource_type, resource_key) {
+      await fetch('/api/owner/permissions', {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({ scope_type, scope_id, resource_type, resource_key, effect:'clear' })
+      });
+      loadPermissions();
+    }
+    async function loadPermissions() {
+      const res = await fetch('/api/owner/permissions');
+      const d = await res.json();
+      document.getElementById('permsBody').innerHTML = (d.permissions||[]).map(p =>
+        `<tr>
+          <td>${esc(p.scope_type)}:${esc(p.scope_id)}</td>
+          <td>${esc(p.resource_type)}</td>
+          <td>${esc(p.resource_key)}</td>
+          <td><b>${esc(p.effect)}</b></td>
+          <td>${esc(p.updated_at)}</td>
+          <td><button class="btn danger sm" onclick="clearPermissionRule('${esc(p.scope_type)}','${esc(p.scope_id)}','${esc(p.resource_type)}','${esc(p.resource_key)}')">♻️ Clear</button></td>
+        </tr>`
+      ).join('') || '<tr><td colspan="6" style="color:var(--muted); text-align:center; padding:16px;">No active permission rules.</td></tr>';
+    }
+    async function loadAudit() {
+      const res = await fetch('/api/owner/audit-logs?limit=100');
+      const d = await res.json();
+      document.getElementById('auditBody').innerHTML = (d.logs||[]).map(l =>
+        `<tr><td>${esc(l.created_at)}</td><td>${esc(l.actor_name)}</td><td><b>${esc(l.operation)}</b></td><td>${l.target_user_id||'-'}</td><td style="font-size:11.5px;color:var(--muted);">${esc(l.after_json)}</td></tr>`
+      ).join('');
+    }
+    let _vgPaused = false;
+    async function loadVidyagram() {
+      const fStatus = document.getElementById('vgStatusFilter') ? document.getElementById('vgStatusFilter').value : '';
+      const lUrl = fStatus ? `/api/owner/vidyagram/lectures?status=${encodeURIComponent(fStatus)}` : '/api/owner/vidyagram/lectures';
+      const [sRes, lRes] = await Promise.all([
+        fetch('/api/owner/vidyagram/status'),
+        fetch(lUrl)
+      ]);
+      const st = await sRes.json();
+      const lc = await lRes.json();
+      const src = st.source || {};
+      const cnt = st.status_counts || {};
+      _vgPaused = !!st.monitor_paused;
+      document.getElementById('vgPauseBtn').textContent = _vgPaused ? '▶ Resume' : '⏸ Pause';
+      document.getElementById('vgApiUrl').value = src.api_base_url || '';
+      document.getElementById('vgUserId').value = src.vidyagram_user_id || '';
+      document.getElementById('vgApiToken').placeholder = src.has_api_token ? 'Token configured (leave blank to keep)' : 'Bearer Token (optional)';
+      document.getElementById('vgWebhookSecret').placeholder = src.has_webhook_secret ? 'Secret configured (leave blank to keep)' : 'Webhook Secret (optional)';
+      document.getElementById('vgInterval').value = src.sync_interval_seconds || 900;
+      document.getElementById('vgSummary').innerHTML = [
+        ['Total Lectures', st.total_lectures || 0, ''],
+        ['Published', cnt.published || 0, 'color:var(--green)'],
+        ['Queued', cnt.queued || 0, 'color:var(--blue)'],
+        ['Awaiting Media', cnt.awaiting_authorized_media || 0, 'color:var(--amber)'],
+        ['Access Denied', cnt.access_denied || 0, 'color:var(--amber)'],
+        ['Failed', cnt.failed || 0, 'color:var(--red)'],
+        ['Last Status', src.last_sync_status || 'idle', ''],
+      ].map(([l,v,c]) => `<div class="kpi"><div class="kpi-lbl">${l}</div><div class="kpi-val" style="${c}">${esc(v)}</div></div>`).join('');
+      document.getElementById('vgLecturesBody').innerHTML = (lc.lectures || []).map(x =>
+        `<tr><td>${esc(x.subject)}</td><td>${esc(x.chapter)}</td><td><b>${esc(x.lecture_title)}</b></td><td><span class="badge">${esc(x.import_status)}</span></td><td style="font-size:11px;color:var(--muted);">${esc(x.s3_key||'-')}</td><td style="font-size:11px;color:var(--red);">${esc(x.error_info||'')}</td></tr>`
+      ).join('') || '<tr><td colspan="6" style="color:var(--muted);text-align:center;">No Vidyagram lectures synced yet.</td></tr>';
+      document.getElementById('vgLogsBody').innerHTML = (st.recent_logs || []).map(g =>
+        `<tr><td>${esc(g.started_at)}</td><td>${esc(g.trigger_type)}</td><td>${esc(g.status)}</td><td>${g.discovered}</td><td>${g.queued}</td><td style="font-size:11.5px;color:var(--muted);">${esc(g.message)}</td></tr>`
+      ).join('') || '<tr><td colspan="6" style="color:var(--muted);text-align:center;">No sync logs yet.</td></tr>';
+    }
+    async function vgSyncNow() { await fetch('/api/owner/vidyagram/sync', { method:'POST', headers:{'Content-Type':'application/json'}, body:'{}' }); loadVidyagram(); }
+    async function vgTogglePause() { await fetch(_vgPaused ? '/api/owner/vidyagram/resume' : '/api/owner/vidyagram/pause', { method:'POST' }); loadVidyagram(); }
+    async function vgRetryFailed() { await fetch('/api/owner/vidyagram/retry-failed', { method:'POST' }); loadVidyagram(); }
+    async function vgTestConnection() {
+      const r = await fetch('/api/owner/vidyagram/test-connection', { method:'POST' });
+      const d = await r.json();
+      document.getElementById('vgConnMsg').textContent = (d.ok ? '✅ ' : '⚠️ ') + (d.course_title ? d.course_title + ' — ' : '') + (d.message || '');
+    }
+    async function vgSaveConfig() {
+      const tok = document.getElementById('vgApiToken').value.trim();
+      const sec = document.getElementById('vgWebhookSecret').value.trim();
+      await fetch('/api/owner/vidyagram/config', {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({
+          api_base_url: document.getElementById('vgApiUrl').value.trim() || null,
+          vidyagram_user_id: document.getElementById('vgUserId').value.trim() || null,
+          api_token: tok || null,
+          webhook_secret: sec || null,
+          sync_interval_seconds: Number(document.getElementById('vgInterval').value || 900)
+        })
+      });
+      document.getElementById('vgApiToken').value = '';
+      document.getElementById('vgWebhookSecret').value = '';
+      loadVidyagram();
+    }
+    async function vgUploadMedia() {
+      const f = document.getElementById('vgUpFile').files[0];
+      const lid = document.getElementById('vgUpLecId').value.trim();
+      const title = document.getElementById('vgUpTitle').value.trim();
+      if (!f || !lid || !title) { alert('Lecture ID, Title, and File are required.'); return; }
+      const fd = new FormData();
+      fd.append('lecture_id', lid);
+      fd.append('lecture_title', title);
+      fd.append('subject', document.getElementById('vgUpSubject').value.trim() || 'General');
+      fd.append('chapter', document.getElementById('vgUpChapter').value.trim() || 'General');
+      fd.append('file', f);
+      await fetch('/api/owner/vidyagram/upload-media', { method:'POST', body: fd });
+      loadVidyagram();
+    }
+    async function vgImportManifest() {
+      const raw = document.getElementById('vgManifestJson').value.trim();
+      if (!raw) return;
+      const manifest = JSON.parse(raw);
+      await fetch('/api/owner/vidyagram/sync', {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ course_id: manifest.course_id || '6ad5faa0308a95d039c38b1f', manifest })
+      });
+      loadVidyagram();
+    }
+
+    async function loadOwnerAiConfig() {
+      try {
+        const res = await fetch('/api/owner/ai-config');
+        if (!res.ok) return;
+        const d = await res.json();
+        const badge = document.getElementById('aiConfigStatusBadge');
+        const sel = document.getElementById('aiModelSelect');
+        if (badge) {
+          badge.textContent = d.configured ? `✅ Configured (${d.masked_key})` : '⚠️ Not Configured';
+          badge.style.color = d.configured ? '#34d399' : '#fbbf24';
+        }
+        if (sel && d.model) sel.value = d.model;
+      } catch (_) {}
+    }
+
+    async function saveOwnerAiConfig() {
+      const api_key = (document.getElementById('aiNewKeyInput')?.value || '').trim();
+      const model = document.getElementById('aiModelSelect')?.value || 'gemini-3.5-flash-lite';
+      const res = await fetch('/api/owner/ai-config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ api_key, model })
+      });
+      if (res.ok) {
+        if (document.getElementById('aiNewKeyInput')) document.getElementById('aiNewKeyInput').value = '';
+        await loadOwnerAiConfig();
+        alert('AI configuration saved securely on server.');
+      } else {
+        alert('Failed to save AI config.');
+      }
+    }
+
+    loadDashboard();
+    loadOwnerAiConfig();
+    function _syncOwnerThemeBtn() {
+      const btn = document.getElementById('ownerThemeBtn');
+      if (btn) btn.textContent = document.body.classList.contains('theme-dark') ? '☀️ Light' : '🌙 Dark';
+    }
+    function toggleOwnerTheme() {
+      const isDark = document.body.classList.toggle('theme-dark');
+      try { localStorage.setItem('gyanova_theme', isDark ? 'dark' : 'light'); } catch (_) {}
+      _syncOwnerThemeBtn();
+    }
+    _syncOwnerThemeBtn();
+
+    (function restoreOwnerTab() {
+      const tp = new URLSearchParams(window.location.search).get('tab');
+      if (tp && _paramTabMap[tp]) showTab(_paramTabMap[tp]);
+    })();
+  </script>
+</body>
+</html>

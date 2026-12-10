@@ -1,0 +1,52 @@
+# Secrets & Credentials (NEVER commit)
+.env
+*.pem
+*.pub
+*.key
+sessions/
+*.session
+*.session-journal
+*.session-shm
+*.session-wal
+config/user_config.json
+data/
+.auth_secret
+.owner_bootstrap
+*.bak_*
+
+# Runtime Cache, Logs, Databases & Media
+cache/
+logs/
+downloads/
+Telegram_Courses/
+*.db
+*.sqlite
+*.sqlite3
+*.log
+*.tmp
+*.mp4
+*.mkv
+*.pdf
+*.pptx
+*.ppt
+*.zip
+
+# Build & Python Artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+build/
+dist/
+*.spec
+venv/
+.venv/
+
+# One-off local root scripts / screenshots (keep core app & tests clean)
+*.jpg
+*.png
+!assets/posters/*.jpg
+!assets/posters/*.png
+!web/static/*.png
+!web/static/*.ico
+!web/static/*.svg

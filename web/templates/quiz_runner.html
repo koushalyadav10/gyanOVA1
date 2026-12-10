@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>PrahaarTube Practice Quiz</title>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)'], ['\\\\(', '\\\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]'], ['\\\\[', '\\\\]']]
+      },
+      startup: { typeset: false }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card2: #0b1120;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --blue: #38bdf8;
+      --green: #22c55e;
+      --red: #ef4444;
+      --amber: #f59e0b;
+      --purple: #a855f7;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: var(--card2);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .title-wrap { min-width: 0; flex: 1; }
+    .quiz-title { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .quiz-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .hdr-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      background: #1e293b;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pill.active { background: rgba(56,189,248,0.18); border-color: var(--blue); color: var(--blue); }
+    .pill.green { background: rgba(34,197,94,0.18); border-color: var(--green); color: #4ade80; }
+    .pill.red { background: rgba(239,68,68,0.18); border-color: var(--red); color: #f87171; }
+    .quiz-tabs {
+      display: flex;
+      gap: 8px;
+      padding: 8px 14px;
+      background: #131c31;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+    }
+    .main-wrap {
+      flex: 1;
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .mode-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.15s;
+    }
+    .mode-card:hover { border-color: var(--blue); transform: translateY(-2px); }
+    .q-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .q-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .q-stem {
+      font-size: 15px;
+      line-height: 1.55;
+      margin-bottom: 14px;
+      overflow-wrap: break-word;
+    }
+    .q-stem img, .opt-text img, .sol-box img { max-width: 100%; border-radius: 6px; margin-top: 6px; }
+    .opts { display: flex; flex-direction: column; gap: 9px; }
+    .opt-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      text-align: left;
+      background: var(--card2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 14px;
+      line-height: 1.45;
+      width: 100%;
+    }
+    .opt-btn.selected { border-color: var(--blue); background: rgba(56,189,248,0.14); }
+    .opt-btn.correct { border-color: var(--green); background: rgba(34,197,94,0.16); }
+    .opt-btn.wrong { border-color: var(--red); background: rgba(239,68,68,0.16); }
+    .opt-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #1e293b;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .sol-box {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(34,197,94,0.08);
+      border: 1px solid rgba(34,197,94,0.35);
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+    .nav-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .palette-drawer {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: none;
+    }
+    .palette-drawer.open { display: block; }
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(36px, 1fr));
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .pal-item {
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card2);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pal-item.ans { background: rgba(34,197,94,0.25); border-color: var(--green); }
+    .pal-item.rev { background: rgba(168,85,247,0.28); border-color: var(--purple); }
+    .pal-item.cur { outline: 2px solid var(--blue); }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+    .stat-box {
+      background: var(--card2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+    .stat-val { font-size: 20px; font-weight: 800; }
+    .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .history-item {
+      background: var(--card2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    /* Normalize inline styles from extracted HTML quizzes for dark readability */
+    .q-stem *, .opt-text *, .sol-box * {
+      color: inherit !important;
+      background-color: transparent !important;
+      font-family: inherit !important;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title-wrap">
+      <div class="quiz-title" id="hdrTitle">Loading Practice Quiz...</div>
+      <div class="quiz-sub" id="hdrSub">Prahaar 4.0</div>
+    </div>
+    <div class="hdr-right">
+      <button class="pill" id="btnLangToggle" style="display:none;" onclick="toggleLang()">🌐 EN / HI</button>
+      <span class="pill" id="hdrTimer" style="display:none;">⏱️ 00:00</span>
+      <button class="pill" id="btnPaletteToggle" style="display:none;" onclick="togglePalette()">📋 Palette</button>
+      <button class="pill green" id="btnSubmitTop" style="display:none;" onclick="submitQuiz()">✅ Submit</button>
+    </div>
+  </header>
+
+  <div id="quizSelectorBar" class="quiz-tabs" style="display:none;"></div>
+
+  <div class="main-wrap" id="appRoot">
+    <div class="q-card">Loading quiz questions...</div>
+  </div>
+
+  <script>
+    const MODE = {{ mode | tojson }};
+    const VIDEO_MSG_ID = {{ video_message_id | tojson }};
+    const SUBJECT = {{ subject | tojson }};
+    const CHAPTER = {{ chapter | tojson }};
+    const INITIAL_QUIZ_ID = {{ quiz_id | tojson }};
+
+    let quizzesList = [];
+    let activeQuiz = null;
+    let attemptsList = [];
+    let runMode = null; // 'cbt' | 'instant'
+    let curIdx = 0;
+    let userAns = {};   // idx -> 1-based string ('1','2','3','4')
+    let markedRev = {}; // idx -> bool
+    let lang = 'en';
+    let timerSec = 0;
+    let startEpoch = 0;
+    let timerHandle = null;
+    let paletteOpen = false;
+    let submittedResult = null;
+
+    function esc(s) {
+      return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function fmtIst(iso) {
+      if (!iso) return 'Not attempted';
+      try {
+        const d = new Date(iso);
+        return d.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true });
+      } catch (e) { return iso; }
+    }
+
+    function fmtClock(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    }
+
+    async function init() {
+      let url = '';
+      if (MODE === 'video') {
+        url = `/api/quiz/video/${VIDEO_MSG_ID}?include_questions=1`;
+      } else {
+        url = `/api/quiz/chapter?subject=${encodeURIComponent(SUBJECT)}&chapter=${encodeURIComponent(CHAPTER)}`;
+      }
+      const res = await fetch(url);
+      const data = await res.json();
+      if (data.status !== 'success') {
+        document.getElementById('appRoot').innerHTML = `<div class="q-card">❌ ${esc(data.message || 'No quiz found.')}</div>`;
+        return;
+      }
+
+      if (MODE === 'video') {
+        quizzesList = data.quizzes || [];
+        attemptsList = data.attempts || [];
+        if (!quizzesList.length) {
+          document.getElementById('appRoot').innerHTML = `<div class="q-card">Is video ke liye abhi koi HTML quiz sheet nahi mili.</div>`;
+          return;
+        }
+        if (quizzesList.length > 1) {
+          const bar = document.getElementById('quizSelectorBar');
+          bar.style.display = 'flex';
+          bar.innerHTML = quizzesList.map((q, i) => `
+            <button class="pill ${i === 0 ? 'active' : ''}" onclick="selectVideoQuiz(${i}, this)">
+              📝 ${esc(q.quiz_label)} (${q.total_questions} Qs)
+            </button>
+          `).join('');
+        }
+        const initIdx = INITIAL_QUIZ_ID ? Math.max(0, quizzesList.findIndex(q => q.message_id === INITIAL_QUIZ_ID)) : 0;
+        selectVideoQuiz(initIdx);
+      } else {
+        activeQuiz = data.quiz;
+        attemptsList = data.attempts || [];
+        renderStartScreen();
+      }
+    }
+
+    function selectVideoQuiz(idx, btn) {
+      if (btn) {
+        document.querySelectorAll('#quizSelectorBar .pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      activeQuiz = quizzesList[idx];
+      clearInterval(timerHandle);
+      runMode = null;
+      submittedResult = null;
+      renderStartScreen();
+    }
+
+    function renderStartScreen() {
+      document.getElementById('hdrTitle').textContent = activeQuiz.quiz_label || activeQuiz.title;
+      document.getElementById('hdrSub').textContent = `${activeQuiz.subject || SUBJECT} • ${activeQuiz.chapter || CHAPTER} • ${activeQuiz.total_questions} Questions • ${Math.round((activeQuiz.time_seconds||300)/60)} Mins`;
+      document.getElementById('hdrTimer').style.display = 'none';
+      document.getElementById('btnPaletteToggle').style.display = 'none';
+      document.getElementById('btnSubmitTop').style.display = 'none';
+      document.getElementById('btnLangToggle').style.display = activeQuiz.has_bilingual ? 'inline-block' : 'none';
+
+      const quizAttempts = attemptsList.filter(a =>
+        MODE === 'chapter'
+          ? (a.quiz_key === activeQuiz.quiz_key || a.pdf_message_id === activeQuiz.quiz_id)
+          : (a.pdf_message_id === activeQuiz.message_id || a.quiz_key === `video_quiz::${activeQuiz.message_id}`)
+      );
+
+      const histHtml = quizAttempts.length
+        ? quizAttempts.slice(0, 8).map((a, i) => `
+            <div class="history-item">
+              <div>
+                <b>Attempt #${quizAttempts.length - i}</b> • Score: <b style="color:var(--blue)">${a.score}/${a.max_score}</b>
+                (<span style="color:var(--green)">${a.correct}✓</span> / <span style="color:var(--red)">${a.wrong}✗</span> • ${a.accuracy}%)
+              </div>
+              <div style="color:var(--muted);">🕒 ${fmtIst(a.created_at)}</div>
+            </div>
+          `).join('')
+        : '<div style="color:var(--muted); font-size:13px; margin-top:6px;">Abhi tak attempt nahi kiya gaya hai (Not Attempted).</div>';
+
+      document.getElementById('appRoot').innerHTML = `
+        <div class="q-card">
+          <div style="font-size:16px; font-weight:700; margin-bottom:4px;">${esc(activeQuiz.quiz_label || activeQuiz.title)}</div>
+          <div style="font-size:13px; color:var(--muted);">
+            Total Questions: <b>${activeQuiz.total_questions}</b> • Time: <b>${Math.round((activeQuiz.time_seconds||300)/60)} mins</b>
+          </div>
+          <div class="mode-grid">
+            <div class="mode-card" onclick="startQuiz('cbt')">
+              <div style="font-size:16px; font-weight:700; color:var(--blue);">🖥️ Timed CBT Exam</div>
+              <div style="font-size:12.5px; color:var(--muted); margin-top:6px;">
+                Live countdown timer, question palette, mark for review, aur final scorecard + DB me score save.
+              </div>
+            </div>
+            <div class="mode-card" onclick="startQuiz('instant')">
+              <div style="font-size:16px; font-weight:700; color:var(--green);">⚡ Instant Practice Mode</div>
+              <div style="font-size:12.5px; color:var(--muted); margin-top:6px;">
+                Har question par click karte hi turant Right/Wrong aur Full Solution dikhega, aur end me score save hoga.
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="q-card">
+          <div style="font-size:14px; font-weight:700;">📊 Attempt History</div>
+          ${histHtml}
+        </div>
+      `;
+    }
+
+    function startQuiz(mode) {
+      runMode = mode;
+      curIdx = 0;
+      userAns = {};
+      markedRev = {};
+      submittedResult = null;
+      paletteOpen = false;
+      timerSec = activeQuiz.time_seconds || (activeQuiz.total_questions * 60);
+      startEpoch = Date.now();
+
+      document.getElementById('btnPaletteToggle').style.display = 'inline-block';
+      document.getElementById('btnSubmitTop').style.display = 'inline-block';
+      const tEl = document.getElementById('hdrTimer');
+      tEl.style.display = 'inline-block';
+      clearInterval(timerHandle);
+      if (mode === 'cbt') {
+        tEl.textContent = `⏱️ ${fmtClock(timerSec)}`;
+        timerHandle = setInterval(() => {
+          timerSec--;
+          tEl.textContent = `⏱️ ${fmtClock(Math.max(0, timerSec))}`;
+          if (timerSec <= 0) {
+            clearInterval(timerHandle);
+            submitQuiz(true);
+          }
+        }, 1000);
+      } else {
+        tEl.textContent = '⚡ Practice';
+      }
+      renderQuestion();
+    }
+
+    function toggleLang() {
+      lang = lang === 'en' ? 'hi' : 'en';
+      if (runMode) renderQuestion();
+    }
+
+    function togglePalette() {
+      paletteOpen = !paletteOpen;
+      const el = document.getElementById('paletteBox');
+      if (el) el.classList.toggle('open', paletteOpen);
+    }
+
+    function renderQuestion() {
+      const qs = activeQuiz.questions || [];
+      const q = qs[curIdx];
+      if (!q) return;
+
+      const stemHtml = (lang === 'hi' && q.question_hi) ? q.question_hi : (q.question_en || q.question_hi || '');
+      const solHtml = (lang === 'hi' && q.solution_hi) ? q.solution_hi : (q.solution_en || q.solution_hi || '');
+      const chosen = userAns[curIdx];
+      const correctAns = String(q.answer || '').trim();
+      const showInstantFeedback = (runMode === 'instant' && chosen !== undefined);
+
+      const optsHtml = (q.options || []).map((optHtml, i) => {
+        const optNum = String(i + 1);
+        const letter = String.fromCharCode(65 + i);
+        let cls = 'opt-btn';
+        if (showInstantFeedback) {
+          if (optNum === correctAns) cls += ' correct';
+          else if (optNum === chosen) cls += ' wrong';
+        } else if (optNum === chosen) {
+          cls += ' selected';
+        }
+        return `
+          <button class="${cls}" onclick="pickOption('${optNum}')">
+            <span class="opt-badge">${letter}</span>
+            <span class="opt-text">${optHtml}</span>
+          </button>
+        `;
+      }).join('');
+
+      const palItems = qs.map((_, i) => {
+        let cls = 'pal-item';
+        if (i === curIdx) cls += ' cur';
+        if (markedRev[i]) cls += ' rev';
+        else if (userAns[i]) cls += ' ans';
+        return `<button class="${cls}" onclick="jumpTo(${i})">${i + 1}</button>`;
+      }).join('');
+
+      document.getElementById('appRoot').innerHTML = `
+        <div id="paletteBox" class="palette-drawer ${paletteOpen ? 'open' : ''}">
+          <div style="font-size:12px; color:var(--muted);">Question Palette (${Object.keys(userAns).length}/${qs.length} answered)</div>
+          <div class="palette-grid">${palItems}</div>
+        </div>
+
+        <div class="q-card">
+          <div class="q-meta">
+            <span><b>Q. ${curIdx + 1} / ${qs.length}</b> ${q.section_name ? '• ' + esc(q.section_name) : ''}</span>
+            <span style="color:var(--green);">+${q.positive_marks || 1} / -${q.negative_marks || 0}</span>
+          </div>
+          <div class="q-stem">${stemHtml}</div>
+          <div class="opts">${optsHtml}</div>
+          ${showInstantFeedback && solHtml ? `<div class="sol-box"><b>💡 Solution:</b><div style="margin-top:6px;">${solHtml}</div></div>` : ''}
+        </div>
+
+        <div class="nav-bar">
+          <div style="display:flex; gap:8px;">
+            <button class="pill" onclick="jumpTo(${Math.max(0, curIdx - 1)})" ${curIdx === 0 ? 'disabled' : ''}>← Prev</button>
+            <button class="pill" onclick="clearOpt()">Clear</button>
+            <button class="pill" onclick="toggleRev()">🔖 Review</button>
+          </div>
+          <div style="display:flex; gap:8px;">
+            ${curIdx < qs.length - 1
+              ? `<button class="pill active" onclick="jumpTo(${curIdx + 1})">Save & Next →</button>`
+              : `<button class="pill green" onclick="submitQuiz()">✅ Finish & Save Score</button>`}
+          </div>
+        </div>
+      `;
+      if (window.MathJax && MathJax.typesetPromise) {
+        MathJax.typesetPromise([document.getElementById('appRoot')]).catch(() => {});
+      }
+    }
+
+    function pickOption(optNum) {
+      userAns[curIdx] = optNum;
+      renderQuestion();
+    }
+    function clearOpt() {
+      delete userAns[curIdx];
+      renderQuestion();
+    }
+    function toggleRev() {
+      markedRev[curIdx] = !markedRev[curIdx];
+      renderQuestion();
+    }
+    function jumpTo(i) {
+      curIdx = i;
+      renderQuestion();
+    }
+
+    async function submitQuiz(auto = false) {
+      clearInterval(timerHandle);
+      const qs = activeQuiz.questions || [];
+      let correct = 0, wrong = 0, skipped = 0, score = 0, maxScore = 0;
+      const details = qs.map((q, i) => {
+        const pos = Number(q.positive_marks || 1);
+        const neg = Number(q.negative_marks || 0);
+        maxScore += pos;
+        const sel = userAns[i] || null;
+        const ans = String(q.answer || '').trim();
+        let status = 'skipped';
+        if (!sel) {
+          skipped++;
+        } else if (sel === ans) {
+          correct++;
+          score += pos;
+          status = 'correct';
+        } else {
+          wrong++;
+          score -= neg;
+          status = 'wrong';
+        }
+        return {
+          q_num: i + 1,
+          selected: sel,
+          correct_option: ans,
+          status,
+          question_en: q.question_en,
+          options: q.options,
+          solution_en: q.solution_en
+        };
+      });
+
+      score = Math.round(score * 100) / 100;
+      maxScore = Math.round(maxScore * 100) / 100;
+      const attempted = correct + wrong;
+      const accuracy = attempted ? Math.round((correct / attempted) * 1000) / 10 : 0;
+      const totalTime = Math.max(1, Math.round((Date.now() - startEpoch) / 1000));
+
+      const payload = {
+        pdf_message_id: MODE === 'chapter' ? activeQuiz.quiz_id : activeQuiz.message_id,
+        video_message_id: MODE === 'video' ? VIDEO_MSG_ID : null,
+        quiz_key: MODE === 'chapter' ? activeQuiz.quiz_key : `video_quiz::${activeQuiz.message_id}`,
+        title: activeQuiz.quiz_label || activeQuiz.title,
+        subject: activeQuiz.subject || SUBJECT || '',
+        chapter: activeQuiz.chapter || CHAPTER || '',
+        total_questions: qs.length,
+        correct,
+        wrong,
+        skipped,
+        score,
+        max_score: maxScore,
+        accuracy,
+        total_time_secs: totalTime,
+        details
+      };
+
+      try {
+        await fetch('/api/cbt/attempts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (window.opener && typeof window.opener.refreshCurrentVideoQuizStatus === 'function') {
+          window.opener.refreshCurrentVideoQuizStatus();
+        }
+        if (window.parent && window.parent !== window && typeof window.parent.refreshCurrentVideoQuizStatus === 'function') {
+          window.parent.refreshCurrentVideoQuizStatus();
+        }
+      } catch (e) {}
+
+      document.getElementById('btnPaletteToggle').style.display = 'none';
+      document.getElementById('btnSubmitTop').style.display = 'none';
+      document.getElementById('hdrTimer').textContent = `⏱️ ${fmtClock(totalTime)}`;
+
+      const reviewHtml = details.map((d, i) => `
+        <div class="q-card" style="margin-top:10px; border-left: 4px solid ${d.status==='correct'?'var(--green)':(d.status==='wrong'?'var(--red)':'var(--muted)')};">
+          <div class="q-meta">
+            <span><b>Q.${d.q_num}</b> • ${d.status.toUpperCase()}</span>
+            <span>Your Ans: <b>${d.selected ? String.fromCharCode(64 + Number(d.selected)) : '-'}</b> | Correct: <b style="color:var(--green)">${d.correct_option ? String.fromCharCode(64 + Number(d.correct_option)) : '-'}</b></span>
+          </div>
+          <div class="q-stem" style="font-size:13.5px;">${d.question_en || ''}</div>
+          ${d.solution_en ? `<div class="sol-box" style="font-size:12.5px;"><b>💡 Solution:</b><div style="margin-top:4px;">${d.solution_en}</div></div>` : ''}
+        </div>
+      `).join('');
+
+      document.getElementById('appRoot').innerHTML = `
+        <div class="q-card">
+          <div style="font-size:18px; font-weight:800; color:var(--green);">✅ Test Submitted & Score Saved!</div>
+          <div style="font-size:12.5px; color:var(--muted); margin-top:4px;">${esc(payload.title)} • Saved at ${fmtIst(new Date().toISOString())}</div>
+          <div class="stat-grid">
+            <div class="stat-box"><div class="stat-val" style="color:var(--blue)">${score}/${maxScore}</div><div class="stat-lbl">Score</div></div>
+            <div class="stat-box"><div class="stat-val" style="color:var(--green)">${correct}</div><div class="stat-lbl">Correct</div></div>
+            <div class="stat-box"><div class="stat-val" style="color:var(--red)">${wrong}</div><div class="stat-lbl">Wrong</div></div>
+            <div class="stat-box"><div class="stat-val">${accuracy}%</div><div class="stat-lbl">Accuracy</div></div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+            <button class="pill active" onclick="renderStartScreen()">🔄 Retake / Back</button>
+            <button class="pill" onclick="window.close()">✕ Close Tab</button>
+          </div>
+        </div>
+        ${reviewHtml}
+      `;
+      if (window.MathJax && MathJax.typesetPromise) {
+        MathJax.typesetPromise([document.getElementById('appRoot')]).catch(() => {});
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>

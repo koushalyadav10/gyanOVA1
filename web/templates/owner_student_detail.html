@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Learning Analytics — Prahaar 4.0</title>
+  <style>
+    :root { --bg:#0b1120; --card:#111827; --card2:#1e293b; --border:#334155; --text:#f8fafc; --muted:#94a3b8; --blue:#38bdf8; --green:#22c55e; --red:#ef4444; --amber:#f59e0b; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); }
+    header { background:#020617; border-bottom:1px solid var(--border); padding:12px 16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; position:sticky; top:0; z-index:20; }
+    main { max-width:1240px; margin:0 auto; padding:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; margin-bottom:16px; overflow-x:auto; }
+    .kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:10px; margin-bottom:16px; }
+    .kpi { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:12px; }
+    .kpi-val { font-size:20px; font-weight:800; margin-top:4px; }
+    .kpi-lbl { font-size:11.5px; color:var(--muted); }
+    .hierarchy-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:12px; margin-top:12px; }
+    .h-card { background:#0f172a; border:1px solid var(--border); border-radius:10px; padding:14px; cursor:pointer; transition:border-color 0.15s, transform 0.15s; }
+    .h-card:hover { border-color:var(--blue); transform:translateY(-2px); }
+    .prog-bar { height:6px; background:#1e293b; border-radius:999px; overflow:hidden; margin-top:8px; }
+    .prog-fill { height:100%; background:var(--blue); }
+    .toolbar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:12px; }
+    input, select { background:#0b1120; border:1px solid var(--border); color:var(--text); padding:7px 10px; border-radius:8px; font-size:12.5px; }
+    .btn { padding:7px 12px; border-radius:8px; border:1px solid var(--border); background:var(--card2); color:var(--text); font-size:12px; font-weight:600; cursor:pointer; text-decoration:none; display:inline-block; }
+    .btn.red { background:rgba(239,68,68,0.18); border-color:var(--red); color:#fca5a5; }
+    .btn.green { background:rgba(34,197,94,0.18); border-color:var(--green); color:#4ade80; }
+    .btn.blue { background:rgba(56,189,248,0.16); border-color:var(--blue); color:var(--blue); }
+    table { width:100%; border-collapse:collapse; font-size:12.5px; }
+    th, td { text-align:left; padding:8px; border-bottom:1px solid #1e293b; }
+    th { color:var(--muted); font-size:11px; text-transform:uppercase; }
+    .badge { padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; }
+    .badge.completed { background:rgba(34,197,94,0.2); color:#4ade80; }
+    .badge.in_progress { background:rgba(56,189,248,0.2); color:#38bdf8; }
+    .badge.not_started { background:rgba(148,163,184,0.2); color:#cbd5e1; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <div id="hdrTitle" style="font-size:17px; font-weight:800;">Loading Student...</div>
+      <div id="hdrSub" style="font-size:12px; color:var(--muted);">Owner Authenticated View</div>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <a href="/owner" class="btn">← Owner Console</a>
+      <button class="btn red" onclick="revokeAll()">🚫 Revoke All Sessions</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. Profile & Top Summary -->
+    <div class="card" id="profileCard">Loading profile...</div>
+    <div class="kpi-grid" id="summaryGrid"></div>
+
+    <!-- 2. Subject -> Chapter -> Video Activity Hierarchy -->
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+        <h3 style="font-size:15px;">📚 Video Learning Progress (Subject → Chapter → Lectures)</h3>
+        <div id="ownerCrumb" style="display:flex; gap:6px; align-items:center; font-size:12.5px;">
+          <button class="btn blue" onclick="showSubjectsLevel()">All Subjects</button>
+        </div>
+      </div>
+
+      <!-- Search & Filter Bar -->
+      <div class="toolbar">
+        <input id="vidSearch" placeholder="Search video, chapter, or subject..." onkeydown="if(event.key==='Enter') runVideoSearch()" style="min-width:220px; flex:1;">
+        <select id="vidStatus" onchange="runVideoSearch()">
+          <option value="">All Status</option>
+          <option value="completed">Completed</option>
+          <option value="in_progress">In Progress</option>
+          <option value="not_started">Pending / Not Started</option>
+        </select>
+        <select id="vidSort" onchange="runVideoSearch()">
+          <option value="default">Default Order</option>
+          <option value="last_watched">Last Watched</option>
+          <option value="watch_time">Watch Time</option>
+          <option value="completion">Completion %</option>
+        </select>
+        <button class="btn blue" onclick="runVideoSearch()">Filter</button>
+      </div>
+
+      <div id="hierarchyContent">Loading subject summary...</div>
+    </div>
+
+    <!-- 3. Reports -->
+    <div class="card">
+      <h3 style="margin-bottom:10px; font-size:15px;">📥 Export Real DB Reports</h3>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <a class="btn" href="/api/owner/students/__STUDENT_USER_ID__/report?report_type=daily&format=csv">Daily CSV</a>
+        <a class="btn" href="/api/owner/students/__STUDENT_USER_ID__/report?report_type=weekly&format=csv">Weekly CSV</a>
+        <a class="btn" href="/api/owner/students/__STUDENT_USER_ID__/report?report_type=monthly&format=csv">Monthly CSV</a>
+        <a class="btn" href="/api/owner/students/__STUDENT_USER_ID__/report?report_type=video_completion&format=csv">Video Completion CSV</a>
+        <a class="btn" href="/api/owner/students/__STUDENT_USER_ID__/report?report_type=test_performance&format=csv">Test Performance CSV</a>
+        <a class="btn" href="/api/owner/students/__STUDENT_USER_ID__/report?report_type=pending_lectures&format=csv">Pending Lectures CSV</a>
+        <a class="btn green" href="/api/owner/students/__STUDENT_USER_ID__/report?report_type=complete&format=pdf">Complete Activity PDF</a>
+      </div>
+    </div>
+
+    <!-- 4. Test & Quiz Attempts -->
+    <div class="card">
+      <h3 style="margin-bottom:10px; font-size:15px;">📝 Test & Quiz Attempts</h3>
+      <table><thead><tr><th>Test Name</th><th>Subject / Chapter</th><th>Date</th><th>Score</th><th>Correct / Wrong / Skip</th><th>Accuracy</th><th>Time</th></tr></thead><tbody id="testBody"></tbody></table>
+    </div>
+
+    <!-- 5. Device & Login Sessions -->
+    <div class="card">
+      <h3 style="margin-bottom:10px; font-size:15px;">🖥️ Device & Login Sessions</h3>
+      <table><thead><tr><th>Device</th><th>Browser</th><th>IP</th><th>Created</th><th>Last Active</th><th>Status</th><th>Action</th></tr></thead><tbody id="sessBody"></tbody></table>
+    </div>
+  </main>
+
+  <script>
+    const UID = __STUDENT_USER_ID__;
+    let cachedSubjects = [];
+    let activeSubject = '';
+    let activeChapter = '';
+
+    function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+    function fmtDur(s) {
+      s = Number(s||0);
+      const h = Math.floor(s/3600), m = Math.floor((s%3600)/60), sec = s%60;
+      return h > 0 ? `${h}h ${m}m` : (m > 0 ? `${m}m ${sec}s` : `${sec}s`);
+    }
+
+    async function load() {
+      const res = await fetch(`/api/owner/students/${UID}/summary`);
+      const d = await res.json();
+      const p = d.profile;
+      const sm = d.summary;
+      cachedSubjects = d.subjects || [];
+
+      document.getElementById('hdrTitle').textContent = `${p.name} (${p.student_code||'-'})`;
+      document.getElementById('hdrSub').textContent = `Mobile: ${p.mobile} • Batch: ${p.batch_name||'-'} • Status: ${p.status}`;
+
+      document.getElementById('profileCard').innerHTML = `
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px; font-size:13px;">
+          <div><b>Name:</b> ${esc(p.name)}</div>
+          <div><b>Mobile:</b> ${esc(p.mobile)}</div>
+          <div><b>Student ID:</b> ${esc(p.student_code)}</div>
+          <div><b>Course / Batch:</b> ${esc(p.course_name)} / ${esc(p.batch_name||'-')}</div>
+          <div><b>Status:</b> ${esc(p.status)}</div>
+          <div><b>Access Expiry:</b> ${esc(p.access_expires_at||'Never')}</div>
+          <div><b>Last Login:</b> ${esc(p.last_login_at||'Never')}</div>
+          <div><b>Last Activity:</b> ${esc(p.last_activity_at||'Never')}</div>
+        </div>
+      `;
+
+      document.getElementById('summaryGrid').innerHTML = [
+        ['Total Lectures', sm.total_lectures, ''],
+        ['Completed', sm.completed, 'color:var(--green)'],
+        ['In Progress', sm.in_progress, 'color:var(--blue)'],
+        ['Pending', sm.pending, 'color:var(--amber)'],
+        ['Actual Watch Time', fmtDur(sm.total_watch_secs), ''],
+        ['Overall Completion', sm.overall_completion_pct + '%', 'color:var(--blue)'],
+      ].map(([l,v,st]) => `<div class="kpi"><div class="kpi-lbl">${l}</div><div class="kpi-val" style="${st}">${v}</div></div>`).join('');
+
+      document.getElementById('testBody').innerHTML = (d.test_attempts||[]).map(t => `
+        <tr>
+          <td><b>${esc(t.title)}</b></td>
+          <td>${esc(t.subject)} › ${esc(t.chapter)}</td>
+          <td>${esc(t.created_at)}</td>
+          <td><b>${t.score}/${t.max_score}</b></td>
+          <td>${t.correct}✓ / ${t.wrong}✗ / ${t.skipped}</td>
+          <td>${t.accuracy}%</td><td>${t.total_time_secs}s</td>
+        </tr>
+      `).join('') || '<tr><td colspan="7" style="color:var(--muted);">No test attempts yet.</td></tr>';
+
+      document.getElementById('sessBody').innerHTML = (d.sessions||[]).map(s => `
+        <tr>
+          <td>${esc(s.device_category)}</td><td>${esc(s.browser)}</td><td>${esc(s.ip_address)}</td>
+          <td>${esc(s.created_at)}</td><td>${esc(s.last_active_at)}</td>
+          <td>${s.is_revoked ? '<span style="color:var(--red)">Revoked</span>' : '<span style="color:var(--green)">Active</span>'}</td>
+          <td>${s.is_revoked ? '-' : `<button class="btn red" onclick="revokeSess('${esc(s.session_id)}')">Revoke</button>`}</td>
+        </tr>
+      `).join('');
+
+      const qs = new URLSearchParams(window.location.search);
+      const sParam = qs.get('subject');
+      const cParam = qs.get('chapter');
+      if (sParam && cParam) {
+        await openOwnerChapter(sParam, cParam);
+      } else if (sParam) {
+        await openOwnerSubject(sParam);
+      } else {
+        showSubjectsLevel();
+      }
+    }
+
+    function _syncOwnerStudentUrl(subj, chap) {
+      const url = new URL(window.location.href);
+      if (subj) url.searchParams.set('subject', subj); else url.searchParams.delete('subject');
+      if (chap) url.searchParams.set('chapter', chap); else url.searchParams.delete('chapter');
+      history.replaceState({ subject: subj || '', chapter: chap || '' }, '', url.toString());
+    }
+
+    function showSubjectsLevel() {
+      activeSubject = '';
+      activeChapter = '';
+      _syncOwnerStudentUrl('', '');
+      document.getElementById('ownerCrumb').innerHTML = `<button class="btn blue" onclick="showSubjectsLevel()">All Subjects</button>`;
+      if (!cachedSubjects.length) {
+        document.getElementById('hierarchyContent').innerHTML = '<p style="color:var(--muted);">No subjects found.</p>';
+        return;
+      }
+      document.getElementById('hierarchyContent').innerHTML = `<div class="hierarchy-grid">` + cachedSubjects.map(s => `
+        <div class="h-card" onclick="openOwnerSubject('${esc(s.subject)}')">
+          <div style="font-size:15px; font-weight:700;">${esc(s.subject)}</div>
+          <div style="font-size:12px; color:var(--muted); margin-top:4px;">${s.total_chapters} Chapters | ${s.total_lectures} Lectures</div>
+          <div style="font-size:12px; margin-top:6px;">
+            <span style="color:var(--green);">${s.completed} Completed</span> •
+            <span style="color:var(--blue);">${s.in_progress} In Progress</span> •
+            <span style="color:var(--amber);">${s.pending} Pending</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:12px; margin-top:8px;">
+            <span>Watch: ${fmtDur(s.total_watch_secs)}</span>
+            <b style="color:var(--blue);">${s.completion_pct}%</b>
+          </div>
+          <div class="prog-bar"><div class="prog-fill" style="width:${s.completion_pct}%; background:${s.completion_pct===100?'var(--green)':'var(--blue)'};"></div></div>
+        </div>
+      `).join('') + `</div>`;
+    }
+
+    async function openOwnerSubject(subj) {
+      activeSubject = subj;
+      activeChapter = '';
+      _syncOwnerStudentUrl(subj, '');
+      document.getElementById('ownerCrumb').innerHTML = `
+        <button class="btn" onclick="showSubjectsLevel()">All Subjects</button>
+        <span>›</span>
+        <button class="btn blue" onclick="openOwnerSubject('${esc(subj)}')">${esc(subj)}</button>
+      `;
+      document.getElementById('hierarchyContent').innerHTML = '<p style="color:var(--muted);">Loading chapters...</p>';
+      const res = await fetch(`/api/owner/students/${UID}/chapters?subject=${encodeURIComponent(subj)}`);
+      const d = await res.json();
+      const chaps = d.chapters || [];
+      document.getElementById('hierarchyContent').innerHTML = `<div class="hierarchy-grid">` + chaps.map(c => `
+        <div class="h-card" onclick="openOwnerChapter('${esc(subj)}', '${esc(c.chapter)}')">
+          <div style="font-size:14px; font-weight:700;">${esc(c.chapter)}</div>
+          <div style="font-size:12px; color:var(--muted); margin-top:4px;">${c.total_lectures} Lectures • ${c.completed} Completed • ${c.pending} Pending</div>
+          <div style="display:flex; justify-content:space-between; font-size:12px; margin-top:8px;">
+            <span>Watch: ${fmtDur(c.total_watch_secs)}</span>
+            <b style="color:var(--blue);">${c.completion_pct}%</b>
+          </div>
+          <div style="font-size:11px; color:var(--muted); margin-top:4px;">Last: ${esc(c.last_watched_at||'Never')}</div>
+          <div class="prog-bar"><div class="prog-fill" style="width:${c.completion_pct}%; background:${c.completion_pct===100?'var(--green)':'var(--blue)'};"></div></div>
+        </div>
+      `).join('') + `</div>`;
+    }
+
+    async function openOwnerChapter(subj, chap) {
+      activeSubject = subj;
+      activeChapter = chap;
+      _syncOwnerStudentUrl(subj, chap);
+      document.getElementById('ownerCrumb').innerHTML = `
+        <button class="btn" onclick="showSubjectsLevel()">All Subjects</button>
+        <span>›</span>
+        <button class="btn" onclick="openOwnerSubject('${esc(subj)}')">${esc(subj)}</button>
+        <span>›</span>
+        <button class="btn blue">${esc(chap)}</button>
+      `;
+      await runVideoSearch();
+    }
+
+    async function runVideoSearch() {
+      const q = document.getElementById('vidSearch').value.trim();
+      const status = document.getElementById('vidStatus').value;
+      const sort = document.getElementById('vidSort').value;
+      if (!activeSubject && !activeChapter && !q && !status) {
+        showSubjectsLevel();
+        return;
+      }
+      const p = new URLSearchParams({ subject: activeSubject, chapter: activeChapter, q, status, sort });
+      document.getElementById('hierarchyContent').innerHTML = '<p style="color:var(--muted);">Loading lectures...</p>';
+      const res = await fetch(`/api/owner/students/${UID}/videos?` + p.toString());
+      const d = await res.json();
+      const vids = d.videos || [];
+      if (!vids.length) {
+        document.getElementById('hierarchyContent').innerHTML = '<p style="color:var(--muted);">No matching lectures found.</p>';
+        return;
+      }
+      const showSubCol = (!activeChapter || q);
+      document.getElementById('hierarchyContent').innerHTML = `
+        <table>
+          <thead><tr><th>Video Title</th>${showSubCol?'<th>Subject / Chapter</th>':''}<th>Status</th><th>Completion</th><th>Actual Play Time</th><th>Sessions</th><th>Last Watched</th></tr></thead>
+          <tbody>
+            ${vids.map(v => `
+              <tr>
+                <td><b>${esc(v.title)}</b></td>
+                ${showSubCol ? `<td>${esc(v.subject)} › ${esc(v.chapter)}</td>` : ''}
+                <td><span class="badge ${v.status}">${v.status.replace('_',' ')}</span></td>
+                <td>${v.completion_pct}%</td>
+                <td>${fmtDur(v.total_watch_secs)}</td>
+                <td>${v.view_sessions}</td>
+                <td>${esc(v.last_watched_at||'-')}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    async function revokeSess(sid) {
+      await fetch(`/api/owner/students/${UID}/sessions/${encodeURIComponent(sid)}/revoke`, { method:'POST' });
+      load();
+    }
+    async function revokeAll() {
+      await fetch(`/api/owner/students/${UID}/sessions/revoke-all`, { method:'POST' });
+      load();
+    }
+    load();
+  </script>
+</body>
+</html>
